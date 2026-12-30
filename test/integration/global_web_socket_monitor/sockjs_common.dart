@@ -53,7 +53,7 @@ void runCommonSockJSSuite(List<String> protocolsToTest) {
         var webSocket = await connect(echoUri, protocol);
         await webSocket?.close();
 
-        await connect(fourOhFourUri, protocol).catchError((_) {});
+        await connect(fourOhFourUri, protocol).catchError((_) => null);
 
         await monitor.close();
 

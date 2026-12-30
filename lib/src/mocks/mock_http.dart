@@ -325,7 +325,7 @@ class _Pattern implements Pattern {
   @override
   int get hashCode {
     if (_pattern is RegExp) {
-      final RegExp r = _pattern as RegExp;
+      final RegExp r = _pattern;
       return hashObjects([
         r.pattern,
         r.isCaseSensitive,
@@ -341,8 +341,8 @@ class _Pattern implements Pattern {
   bool operator ==(Object other) {
     if (other is _Pattern) {
       if (_pattern is RegExp && other._pattern is RegExp) {
-        final RegExp a = _pattern as RegExp;
-        final RegExp b = other._pattern as RegExp;
+        final RegExp a = _pattern;
+        final RegExp b = other._pattern;
         return a.pattern == b.pattern &&
             a.isCaseSensitive == b.isCaseSensitive &&
             a.isDotAll == b.isDotAll &&

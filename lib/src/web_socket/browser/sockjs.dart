@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import 'dart:async';
+// ignore: deprecated_member_use
 import 'dart:js' as js;
 
 import 'package:w_transport/src/web_socket/browser/sockjs_wrapper.dart';

@@ -46,7 +46,6 @@ Duration? calculateBackOff(
       backOff = _calculateFixedBackOff(autoRetry);
       break;
     case RetryBackOffMethod.none:
-    default:
       break;
   }
   return backOff;

@@ -14,6 +14,7 @@
 
 @TestOn('browser')
 import 'dart:async';
+// ignore: deprecated_member_use
 import 'dart:html';
 
 import 'package:test/test.dart';

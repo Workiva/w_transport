@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import 'dart:async';
+// ignore: deprecated_member_use
 import 'dart:html' as html;
 import 'dart:typed_data';
 

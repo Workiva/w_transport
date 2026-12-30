@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import 'dart:async';
+// ignore: deprecated_member_use
 import 'dart:html';
 
 import 'package:w_transport/src/http/request_progress.dart';

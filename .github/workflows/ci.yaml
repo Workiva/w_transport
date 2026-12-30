@@ -12,10 +12,13 @@ jobs:
   checks:
     uses: Workiva/gha-dart-oss/.github/workflows/checks.yaml@v0.1.11
     with:
+      sdk: 3.13.5
       additional-checks: |
         no_entrypoint_imports
   build:
     uses: Workiva/gha-dart-oss/.github/workflows/build.yaml@v0.1.11
+    with:
+      sdk: 3.13.5
 
   # note, we're not using the test-unit workflow here because of
   # the need to install npm dependencies
@@ -28,7 +31,7 @@ jobs:
           node-version: 20.x
       - uses: dart-lang/setup-dart@v1
         with:
-          sdk: 2.19.6
+          sdk: 3.13.5
 
       - name: Install Node dependencies
         run: npm install

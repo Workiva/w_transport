@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Upgraded the project to Dart 3.13 (minimum SDK is now 3.13.0).
+
 ## [5.4.3](https://github.com/Workiva/w_transport/compare/5.4.2...5.4.3)
 
 - Updated SDK ranges in the example package to keep it aligned with current tooling.

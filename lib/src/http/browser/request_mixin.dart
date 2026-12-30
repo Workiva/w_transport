@@ -25,7 +25,7 @@ import 'package:w_transport/src/http/http_body.dart';
 import 'package:w_transport/src/http/request_exception.dart';
 import 'package:w_transport/src/http/response.dart';
 
-abstract class BrowserRequestMixin implements BaseRequest, CommonRequest {
+abstract mixin class BrowserRequestMixin implements BaseRequest, CommonRequest {
   HttpRequest? _request;
 
   @override

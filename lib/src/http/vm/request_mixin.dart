@@ -24,7 +24,7 @@ import 'package:w_transport/src/http/response.dart';
 import 'package:w_transport/src/http/utils.dart' as http_utils;
 import 'package:w_transport/src/http/vm/utils.dart' as vm_utils;
 
-abstract class VMRequestMixin implements BaseRequest, CommonRequest {
+abstract mixin class VMRequestMixin implements BaseRequest, CommonRequest {
   late HttpClient _client;
 
   /// Whether or not this request is the only request that will be sent by its

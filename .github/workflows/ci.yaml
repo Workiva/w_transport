@@ -13,6 +13,8 @@ jobs:
     uses: Workiva/gha-dart-oss/.github/workflows/checks.yaml@v0.1.11
     with:
       sdk: 3.13.5
+      # Dart 3.13 formatting changes are handled in a separate PR.
+      format-check: false
       additional-checks: |
         no_entrypoint_imports
   build:

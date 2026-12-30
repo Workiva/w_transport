@@ -42,8 +42,9 @@ abstract mixin class BrowserRequestMixin implements BaseRequest, CommonRequest {
 
   @override
   Future<BaseResponse> sendRequestAndFetchResponse(
-      FinalizedRequest finalizedRequest,
-      {bool streamResponse = false}) async {
+    FinalizedRequest finalizedRequest, {
+    bool streamResponse = false,
+  }) async {
     final c = Completer<BaseResponse>();
     final request = _request!;
     final finalizedResponseType = responseType;
@@ -73,16 +74,20 @@ abstract mixin class BrowserRequestMixin implements BaseRequest, CommonRequest {
     // Listen for request completion/errors.
     request.onLoad.listen((event) {
       if (!c.isCompleted) {
-        c.complete(_createResponse(
+        c.complete(
+          _createResponse(
             responseType: finalizedResponseType,
-            streamResponse: streamResponse));
+            streamResponse: streamResponse,
+          ),
+        );
       }
     });
     Future<Null> onError(Object error) async {
       if (!c.isCompleted) {
         final response = await _createResponse(
-            responseType: finalizedResponseType,
-            streamResponse: streamResponse);
+          responseType: finalizedResponseType,
+          streamResponse: streamResponse,
+        );
         error = RequestException(method, uri, this, response, error);
         c.completeError(error, StackTrace.current);
       }
@@ -121,8 +126,10 @@ abstract mixin class BrowserRequestMixin implements BaseRequest, CommonRequest {
     return await c.future;
   }
 
-  Future<BaseResponse> _createResponse(
-      {String? responseType, bool streamResponse = false}) async {
+  Future<BaseResponse> _createResponse({
+    String? responseType,
+    bool streamResponse = false,
+  }) async {
     BaseResponse response;
     final request = _request!;
     if (streamResponse) {

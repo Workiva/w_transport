@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import 'dart:typed_data';
+
 import 'package:http_parser/http_parser.dart';
 import 'package:test/test.dart';
 import 'package:w_transport/w_transport.dart' as transport;
@@ -22,25 +23,34 @@ import '../../integration_paths.dart';
 void runBinaryRequestSuite([transport.TransportPlatform? transportPlatform]) {
   group('BinaryRequest', () {
     test('contentLength should be set automatically', () async {
-      final emptyRequest =
-          transport.BinaryRequest(transportPlatform: transportPlatform);
-      final response =
-          await emptyRequest.post(uri: IntegrationPaths.reflectEndpointUri);
-      final contentLength =
-          int.parse(response.body.asJson()['headers']['content-length']);
-      expect(contentLength, equals(0),
-          reason: 'Empty binary request\'s content-length should be 0.');
+      final emptyRequest = transport.BinaryRequest(
+        transportPlatform: transportPlatform,
+      );
+      final response = await emptyRequest.post(
+        uri: IntegrationPaths.reflectEndpointUri,
+      );
+      final contentLength = int.parse(
+        response.body.asJson()['headers']['content-length'],
+      );
+      expect(
+        contentLength,
+        equals(0),
+        reason: 'Empty binary request\'s content-length should be 0.',
+      );
 
       final nonEmptyRequest =
           transport.BinaryRequest(transportPlatform: transportPlatform)
             ..uri = IntegrationPaths.reflectEndpointUri
             ..body = Uint8List.fromList([1, 2, 3, 4, 5]);
       final response2 = await nonEmptyRequest.post();
-      final contentLength2 =
-          int.parse(response2.body.asJson()['headers']['content-length']);
-      expect(contentLength2, equals(5),
-          reason:
-              'Binary request with 5 bytes should have content-length of 5.');
+      final contentLength2 = int.parse(
+        response2.body.asJson()['headers']['content-length'],
+      );
+      expect(
+        contentLength2,
+        equals(5),
+        reason: 'Binary request with 5 bytes should have content-length of 5.',
+      );
     });
 
     test('content-type should be set automatically', () async {
@@ -49,8 +59,9 @@ void runBinaryRequestSuite([transport.TransportPlatform? transportPlatform]) {
             ..uri = IntegrationPaths.reflectEndpointUri
             ..body = Uint8List.fromList([1, 2, 3, 4, 5]);
       final response = await request.post();
-      final contentType =
-          MediaType.parse(response.body.asJson()['headers']['content-type']);
+      final contentType = MediaType.parse(
+        response.body.asJson()['headers']['content-type'],
+      );
       expect(contentType.mimeType, equals('application/octet-stream'));
     });
 
@@ -62,8 +73,9 @@ void runBinaryRequestSuite([transport.TransportPlatform? transportPlatform]) {
             ..body = Uint8List.fromList([1, 2, 3, 4, 5])
             ..contentType = contentType;
       final response = await request.post();
-      final reflectedContentType =
-          MediaType.parse(response.body.asJson()['headers']['content-type']);
+      final reflectedContentType = MediaType.parse(
+        response.body.asJson()['headers']['content-type'],
+      );
       expect(reflectedContentType.mimeType, equals(contentType.mimeType));
     });
 

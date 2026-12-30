@@ -55,16 +55,21 @@ void main() {
           transport.Request? request;
           var random = MockRandom();
           // Return the mean/median value of this random so we have a deterministic output
-          void expectBackOffOf(Matcher matcher,
-              {http_utils.AdvancedBackOffCalculator? calculator,
-              bool useMockRandom = true}) {
+          void expectBackOffOf(
+            Matcher matcher, {
+            http_utils.AdvancedBackOffCalculator? calculator,
+            bool useMockRandom = true,
+          }) {
             expect(
-                http_utils
-                    .calculateBackOff(request!.autoRetry,
-                        random: useMockRandom ? random : null,
-                        calculator: calculator)!
-                    .inMilliseconds,
-                matcher);
+              http_utils
+                  .calculateBackOff(
+                    request!.autoRetry,
+                    random: useMockRandom ? random : null,
+                    calculator: calculator,
+                  )!
+                  .inMilliseconds,
+              matcher,
+            );
           }
 
           tearDown(() {
@@ -72,54 +77,57 @@ void main() {
           });
 
           test(
-              'with jitter produces expected delays before hitting maxInterval',
-              () async {
-            request = transport.Request();
-            final interval = Duration(seconds: 1);
-            final maxInterval = Duration(seconds: 15);
-            request!.autoRetry.backOff = transport.RetryBackOff.exponential(
+            'with jitter produces expected delays before hitting maxInterval',
+            () async {
+              request = transport.Request();
+              final interval = Duration(seconds: 1);
+              final maxInterval = Duration(seconds: 15);
+              request!.autoRetry.backOff = transport.RetryBackOff.exponential(
                 interval,
                 withJitter: true,
-                maxInterval: maxInterval);
+                maxInterval: maxInterval,
+              );
 
-            final calculator = http_utils.AdvancedBackOffCalculator();
+              final calculator = http_utils.AdvancedBackOffCalculator();
 
-            for (int i = 1; i <= 5; i++) {
-              // We start at 1, since the advanced backoff/jitter algorithm
-              // only activates once we've had one attempt, so it expects
-              // `numAttempts` to be at least 1
-              request!.autoRetry.numAttempts = i;
+              for (int i = 1; i <= 5; i++) {
+                // We start at 1, since the advanced backoff/jitter algorithm
+                // only activates once we've had one attempt, so it expects
+                // `numAttempts` to be at least 1
+                request!.autoRetry.numAttempts = i;
 
-              // With a value of `nextDouble()` mocked to 0.5, these are the
-              // expected delay values
-              switch (i) {
-                case 1:
-                  expectBackOffOf(equals(897), calculator: calculator);
-                  break;
-                case 2:
-                  expectBackOffOf(equals(1093), calculator: calculator);
-                  break;
-                case 3:
-                  expectBackOffOf(equals(2035), calculator: calculator);
-                  break;
-                case 4:
-                  expectBackOffOf(equals(4045), calculator: calculator);
-                  break;
-                case 5:
-                  expectBackOffOf(equals(8083), calculator: calculator);
-                  break;
+                // With a value of `nextDouble()` mocked to 0.5, these are the
+                // expected delay values
+                switch (i) {
+                  case 1:
+                    expectBackOffOf(equals(897), calculator: calculator);
+                    break;
+                  case 2:
+                    expectBackOffOf(equals(1093), calculator: calculator);
+                    break;
+                  case 3:
+                    expectBackOffOf(equals(2035), calculator: calculator);
+                    break;
+                  case 4:
+                    expectBackOffOf(equals(4045), calculator: calculator);
+                    break;
+                  case 5:
+                    expectBackOffOf(equals(8083), calculator: calculator);
+                    break;
+                }
               }
-            }
-          });
+            },
+          );
 
           test('maxInterval should not be exceeded (no jitter)', () async {
             request = transport.Request();
             final interval = Duration(milliseconds: 5);
             final maxInterval = Duration(milliseconds: 400);
             request!.autoRetry.backOff = transport.RetryBackOff.exponential(
-                interval,
-                withJitter: false,
-                maxInterval: maxInterval);
+              interval,
+              withJitter: false,
+              maxInterval: maxInterval,
+            );
 
             for (int i = 0; i < 5; i++) {
               request!.autoRetry.numAttempts = i;
@@ -127,8 +135,12 @@ void main() {
               if (i == 0) {
                 expectBackOffOf(equals(interval.inMilliseconds));
               } else {
-                expectBackOffOf(equals(interval.inMilliseconds *
-                    pow(2, request!.autoRetry.numAttempts)));
+                expectBackOffOf(
+                  equals(
+                    interval.inMilliseconds *
+                        pow(2, request!.autoRetry.numAttempts),
+                  ),
+                );
               }
             }
           });
@@ -138,9 +150,10 @@ void main() {
             final interval = Duration(milliseconds: 5);
             final maxInterval = Duration(milliseconds: 20);
             request!.autoRetry.backOff = transport.RetryBackOff.exponential(
-                interval,
-                withJitter: false,
-                maxInterval: maxInterval);
+              interval,
+              withJitter: false,
+              maxInterval: maxInterval,
+            );
 
             for (int i = 0; i < 5; i++) {
               request!.autoRetry.numAttempts = i;
@@ -150,8 +163,11 @@ void main() {
               } else if (i == 1) {
                 expectBackOffOf(equals(10));
               } else {
-                expectBackOffOf(equals(
-                    request!.autoRetry.backOff.maxInterval!.inMilliseconds));
+                expectBackOffOf(
+                  equals(
+                    request!.autoRetry.backOff.maxInterval!.inMilliseconds,
+                  ),
+                );
               }
             }
           });
@@ -161,9 +177,10 @@ void main() {
             final interval = Duration(milliseconds: 50);
             final maxInterval = Duration(milliseconds: 200);
             request!.autoRetry.backOff = transport.RetryBackOff.exponential(
-                interval,
-                withJitter: true,
-                maxInterval: maxInterval);
+              interval,
+              withJitter: true,
+              maxInterval: maxInterval,
+            );
 
             final calculator = http_utils.AdvancedBackOffCalculator();
 
@@ -176,14 +193,19 @@ void main() {
               if (i == 1) {
                 // For an interval of 50 ms, the valid outputs from the advanced jitter are
                 // between 0 and 69ms
-                expectBackOffOf(lessThanOrEqualTo(69),
-                    calculator: calculator, useMockRandom: false);
+                expectBackOffOf(
+                  lessThanOrEqualTo(69),
+                  calculator: calculator,
+                  useMockRandom: false,
+                );
               } else {
                 expectBackOffOf(
-                    lessThanOrEqualTo(
-                        request!.autoRetry.backOff.maxInterval!.inMilliseconds),
-                    calculator: calculator,
-                    useMockRandom: false);
+                  lessThanOrEqualTo(
+                    request!.autoRetry.backOff.maxInterval!.inMilliseconds,
+                  ),
+                  calculator: calculator,
+                  useMockRandom: false,
+                );
               }
             }
           });
@@ -194,18 +216,21 @@ void main() {
             final request = transport.Request();
             final interval = Duration(milliseconds: 5);
             const withJitter = false;
-            request.autoRetry.backOff =
-                transport.RetryBackOff.fixed(interval, withJitter: withJitter);
+            request.autoRetry.backOff = transport.RetryBackOff.fixed(
+              interval,
+              withJitter: withJitter,
+            );
 
             for (int i = 0; i < 5; i++) {
               request.autoRetry.numAttempts = i;
 
               if (i == 0) {
                 expect(
-                    http_utils
-                        .calculateBackOff(request.autoRetry)!
-                        .inMilliseconds,
-                    equals(interval.inMilliseconds));
+                  http_utils
+                      .calculateBackOff(request.autoRetry)!
+                      .inMilliseconds,
+                  equals(interval.inMilliseconds),
+                );
               }
             }
           });
@@ -214,8 +239,10 @@ void main() {
             final request = transport.Request();
             final interval = Duration(milliseconds: 5);
             const withJitter = true;
-            request.autoRetry.backOff =
-                transport.RetryBackOff.fixed(interval, withJitter: withJitter);
+            request.autoRetry.backOff = transport.RetryBackOff.fixed(
+              interval,
+              withJitter: withJitter,
+            );
 
             for (int i = 0; i < 5; i++) {
               final backOff = http_utils
@@ -223,7 +250,9 @@ void main() {
                   .inMilliseconds;
               expect(backOff, lessThanOrEqualTo(interval.inMilliseconds * 1.5));
               expect(
-                  backOff, greaterThanOrEqualTo(interval.inMilliseconds ~/ 2));
+                backOff,
+                greaterThanOrEqualTo(interval.inMilliseconds ~/ 2),
+              );
             }
           });
         });
@@ -239,13 +268,13 @@ void main() {
           'foo': 'bar',
           'count': '10',
           'sentence': 'words with spaces',
-          'chars': 'ç%/\\{].+"\''
+          'chars': 'ç%/\\{].+"\'',
         };
         final expected = <String>[
           'foo=bar',
           'count=10',
           'sentence=words+with+spaces',
-          'chars=%C3%A7%25%2F%5C%7B%5D.%2B%22%27'
+          'chars=%C3%A7%25%2F%5C%7B%5D.%2B%22%27',
         ].join('&');
         expect(http_utils.mapToQuery(map), equals(expected));
       });
@@ -255,13 +284,13 @@ void main() {
           'foo': 'bar',
           'count': '10',
           'sentence': 'words with spaces',
-          'chars': 'ç%/\\{].+"\''
+          'chars': 'ç%/\\{].+"\'',
         };
         final expected = <String>[
           'foo=bar',
           'count=10',
           'sentence=words+with+spaces',
-          'chars=%E7%25%2F%5C%7B%5D.%2B%22%27'
+          'chars=%E7%25%2F%5C%7B%5D.%2B%22%27',
         ].join('&');
         expect(http_utils.mapToQuery(map, encoding: latin1), equals(expected));
       });
@@ -271,13 +300,13 @@ void main() {
           'foo=bar',
           'count=10',
           'sentence=words+with+spaces',
-          'chars=%C3%A7%25%2F%5C%7B%5D.%2B%22%27'
+          'chars=%C3%A7%25%2F%5C%7B%5D.%2B%22%27',
         ].join('&');
         final expected = <String, String>{
           'foo': 'bar',
           'count': '10',
           'sentence': 'words with spaces',
-          'chars': 'ç%/\\{].+"\''
+          'chars': 'ç%/\\{].+"\'',
         };
         expect(http_utils.queryToMap(query), equals(expected));
       });
@@ -287,16 +316,18 @@ void main() {
           'foo=bar',
           'count=10',
           'sentence=words+with+spaces',
-          'chars=%E7%25%2F%5C%7B%5D.%2B%22%27'
+          'chars=%E7%25%2F%5C%7B%5D.%2B%22%27',
         ].join('&');
         final expected = <String, String>{
           'foo': 'bar',
           'count': '10',
           'sentence': 'words with spaces',
-          'chars': 'ç%/\\{].+"\''
+          'chars': 'ç%/\\{].+"\'',
         };
         expect(
-            http_utils.queryToMap(query, encoding: latin1), equals(expected));
+          http_utils.queryToMap(query, encoding: latin1),
+          equals(expected),
+        );
       });
 
       test('parseContentTypeFromHeaders()', () {
@@ -309,9 +340,11 @@ void main() {
       test('parseContentTypeFromHeaders() no content-type header', () {
         final headers = <String, String>{};
         final ct = http_utils.parseContentTypeFromHeaders(headers);
-        expect(ct.mimeType, equals('application/octet-stream'),
-            reason:
-                'application/octet-stream content-type should be assumed if header is missing.');
+        expect(
+          ct.mimeType,
+          equals('application/octet-stream'),
+          reason: 'application/octet-stream content-type should be assumed if header is missing.',
+        );
         expect(ct.parameters, isEmpty);
       });
 
@@ -324,7 +357,7 @@ void main() {
 
       test('parseContentTypeFromHeaders() with parameters', () {
         final headers = <String, String>{
-          'content-type': 'text/plain; charset=utf-8'
+          'content-type': 'text/plain; charset=utf-8',
         };
         final ct = http_utils.parseContentTypeFromHeaders(headers);
         expect(ct.mimeType, equals('text/plain'));
@@ -332,14 +365,17 @@ void main() {
       });
 
       test(
-          'parseContentTypeFromHeaders() with whitespace falls back to default',
-          () {
-        final headers = <String, String>{'content-type': ' '};
-        final ct = http_utils.parseContentTypeFromHeaders(headers);
-        expect(ct.mimeType, equals('application/octet-stream'),
-            reason:
-                'application/octet-stream content-type should be assumed if header is empty.');
-      });
+        'parseContentTypeFromHeaders() with whitespace falls back to default',
+        () {
+          final headers = <String, String>{'content-type': ' '};
+          final ct = http_utils.parseContentTypeFromHeaders(headers);
+          expect(
+            ct.mimeType,
+            equals('application/octet-stream'),
+            reason: 'application/octet-stream content-type should be assumed if header is empty.',
+          );
+        },
+      );
 
       test('parseEncodingFromContentType()', () {
         MediaType ct;
@@ -351,19 +387,25 @@ void main() {
 
       test('parseEncodingFromContentType() no charset', () {
         final ct = MediaType('text', 'plain');
-        expect(http_utils.parseEncodingFromContentType(ct, fallback: ascii),
-            equals(ascii));
+        expect(
+          http_utils.parseEncodingFromContentType(ct, fallback: ascii),
+          equals(ascii),
+        );
       });
 
       test('parseEncodingFromContentType() null content-type', () {
-        expect(http_utils.parseEncodingFromContentType(null, fallback: ascii),
-            equals(ascii));
+        expect(
+          http_utils.parseEncodingFromContentType(null, fallback: ascii),
+          equals(ascii),
+        );
       });
 
       test('parseEncodingFromContentType() unrecognized charset', () {
         final ct = MediaType('text', 'plain', {'charset': 'unknown'});
-        expect(http_utils.parseEncodingFromContentType(ct, fallback: ascii),
-            equals(ascii));
+        expect(
+          http_utils.parseEncodingFromContentType(ct, fallback: ascii),
+          equals(ascii),
+        );
       });
 
       test('parseEncodingFromContentTypeOrFail()', () {
@@ -372,7 +414,9 @@ void main() {
         expect(http_utils.parseEncodingFromContentTypeOrFail(ct), equals(utf8));
         ct = MediaType('text', 'plain', {'charset': latin1.name});
         expect(
-            http_utils.parseEncodingFromContentTypeOrFail(ct), equals(latin1));
+          http_utils.parseEncodingFromContentTypeOrFail(ct),
+          equals(latin1),
+        );
       });
 
       test('parseEncodingFromContentTypeOrFail() no charset', () {
@@ -405,36 +449,42 @@ void main() {
 
       test('parseEncodingFromHeaders() case mismatch', () {
         final headers = <String, String>{
-          'cOnteNt-tYPe': 'text/plain; charset=utf-8'
+          'cOnteNt-tYPe': 'text/plain; charset=utf-8',
         };
         expect(http_utils.parseEncodingFromHeaders(headers), equals(utf8));
       });
 
       test('parseEncodingFromHeaders() no charset', () {
         final headers = <String, String>{'content-type': 'text/plain'};
-        expect(http_utils.parseEncodingFromHeaders(headers, fallback: ascii),
-            equals(ascii));
+        expect(
+          http_utils.parseEncodingFromHeaders(headers, fallback: ascii),
+          equals(ascii),
+        );
       });
 
       test('parseEncodingFromHeaders() no content-type', () {
         final headers = <String, String>{};
-        expect(http_utils.parseEncodingFromHeaders(headers, fallback: ascii),
-            equals(ascii));
+        expect(
+          http_utils.parseEncodingFromHeaders(headers, fallback: ascii),
+          equals(ascii),
+        );
       });
 
       test('parseEncodingFromHeaders() unrecognized charset', () {
         final headers = <String, String>{
-          'content-type': 'text/plain; charset=unknown'
+          'content-type': 'text/plain; charset=unknown',
         };
-        expect(http_utils.parseEncodingFromHeaders(headers, fallback: ascii),
-            equals(ascii));
+        expect(
+          http_utils.parseEncodingFromHeaders(headers, fallback: ascii),
+          equals(ascii),
+        );
       });
 
       test('reduceByteStream()', () async {
         final byteStream = Stream.fromIterable([
           [1, 2, 3],
           [4, 5],
-          [6, 7, 8]
+          [6, 7, 8],
         ]);
         final expected = Uint8List.fromList([1, 2, 3, 4, 5, 6, 7, 8]);
         expect(await http_utils.reduceByteStream(byteStream), equals(expected));
@@ -447,7 +497,7 @@ void main() {
 
       test('reduceByteStream() single element', () async {
         final byteStream = Stream.fromIterable([
-          [1, 2]
+          [1, 2],
         ]);
         final expected = Uint8List.fromList([1, 2]);
         expect(await http_utils.reduceByteStream(byteStream), equals(expected));
@@ -457,22 +507,25 @@ void main() {
         final byteStream = Stream.fromIterable([
           [1, 2, 3],
           [4, 5, 6],
-          [7, 8, 9, 10]
+          [7, 8, 9, 10],
         ]);
-        final listener =
-            http_utils.ByteStreamProgressListener(byteStream, total: 10);
+        final listener = http_utils.ByteStreamProgressListener(
+          byteStream,
+          total: 10,
+        );
 
         final chunks = <List<int>>[];
         await for (final chunk in listener.byteStream) {
           chunks.add(chunk);
         }
         expect(
-            chunks,
-            equals([
-              [1, 2, 3],
-              [4, 5, 6],
-              [7, 8, 9, 10]
-            ]));
+          chunks,
+          equals([
+            [1, 2, 3],
+            [4, 5, 6],
+            [7, 8, 9, 10],
+          ]),
+        );
 
         final progressEvents = await listener.progressStream.toList();
         expect(progressEvents.length, equals(3));

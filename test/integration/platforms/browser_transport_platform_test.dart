@@ -57,79 +57,90 @@ void main() {
       expect(transport.StreamedRequest(), isA<BrowserStreamedRequest>());
 
       // Properly constructs browser implementation of WebSocket
-      final webSocket =
-          await transport.WebSocket.connect(IntegrationPaths.pingUri);
+      final webSocket = await transport.WebSocket.connect(
+        IntegrationPaths.pingUri,
+      );
       expect(webSocket, isA<BrowserWebSocket>());
       await webSocket?.close();
-      final wSocket =
-          await transport.WebSocket.connect(IntegrationPaths.pingUri);
+      final wSocket = await transport.WebSocket.connect(
+        IntegrationPaths.pingUri,
+      );
       expect(wSocket, isA<BrowserWebSocket>());
       await wSocket?.close();
     });
 
-    test('globalTransportPlatform = browserTransportPlatformWithSockJS',
-        () async {
-      transport.globalTransportPlatform = browserTransportPlatformWithSockJS;
+    test(
+      'globalTransportPlatform = browserTransportPlatformWithSockJS',
+      () async {
+        transport.globalTransportPlatform = browserTransportPlatformWithSockJS;
 
-      final btpwsj = transport.globalTransportPlatform!
-          as BrowserTransportPlatformWithSockJS;
-      expect(btpwsj.sockJSDebug, isFalse);
-      expect(btpwsj.sockJSNoCredentials, isFalse);
-      expect(btpwsj.sockJSProtocolsWhitelist, isNull);
-      expect(btpwsj.sockJSTimeout, isNull);
+        final btpwsj =
+            transport.globalTransportPlatform!
+                as BrowserTransportPlatformWithSockJS;
+        expect(btpwsj.sockJSDebug, isFalse);
+        expect(btpwsj.sockJSNoCredentials, isFalse);
+        expect(btpwsj.sockJSProtocolsWhitelist, isNull);
+        expect(btpwsj.sockJSTimeout, isNull);
 
-      final pingUri = IntegrationPaths.pingUri.replace(port: sockjsPort);
+        final pingUri = IntegrationPaths.pingUri.replace(port: sockjsPort);
 
-      // Properly constructs SockJS implementation of WebSocket
-      final webSocket = await transport.WebSocket.connect(pingUri);
-      expect(webSocket, isA<SockJSWrapperWebSocket>());
-      await webSocket?.close();
-      final wSocket = await transport.WebSocket.connect(pingUri);
-      expect(wSocket, isA<SockJSWrapperWebSocket>());
-      await wSocket?.close();
-    });
+        // Properly constructs SockJS implementation of WebSocket
+        final webSocket = await transport.WebSocket.connect(pingUri);
+        expect(webSocket, isA<SockJSWrapperWebSocket>());
+        await webSocket?.close();
+        final wSocket = await transport.WebSocket.connect(pingUri);
+        expect(wSocket, isA<SockJSWrapperWebSocket>());
+        await wSocket?.close();
+      },
+    );
 
-    test('globalTransportPlatform = custom BrowserTransportPlatformWithSockJS',
-        () async {
-      transport.globalTransportPlatform = BrowserTransportPlatformWithSockJS(
+    test(
+      'globalTransportPlatform = custom BrowserTransportPlatformWithSockJS',
+      () async {
+        transport.globalTransportPlatform = BrowserTransportPlatformWithSockJS(
           sockJSDebug: true,
           sockJSNoCredentials: false,
           sockJSProtocolsWhitelist: ['websocket', 'xhr-streaming'],
-          sockJSTimeout: Duration(seconds: 1));
+          sockJSTimeout: Duration(seconds: 1),
+        );
 
-      final btpwsj = transport.globalTransportPlatform!
-          as BrowserTransportPlatformWithSockJS;
-      expect(btpwsj.sockJSDebug, isTrue);
-      expect(btpwsj.sockJSNoCredentials, isFalse);
-      expect(btpwsj.sockJSProtocolsWhitelist,
-          unorderedEquals(['websocket', 'xhr-streaming']));
-      expect(btpwsj.sockJSTimeout?.inSeconds, equals(1));
+        final btpwsj =
+            transport.globalTransportPlatform!
+                as BrowserTransportPlatformWithSockJS;
+        expect(btpwsj.sockJSDebug, isTrue);
+        expect(btpwsj.sockJSNoCredentials, isFalse);
+        expect(
+          btpwsj.sockJSProtocolsWhitelist,
+          unorderedEquals(['websocket', 'xhr-streaming']),
+        );
+        expect(btpwsj.sockJSTimeout?.inSeconds, equals(1));
 
-      final pingUri = IntegrationPaths.pingUri.replace(port: sockjsPort);
+        final pingUri = IntegrationPaths.pingUri.replace(port: sockjsPort);
 
-      // Properly constructs SockJS implementation of WebSocket
-      final webSocket = await transport.WebSocket.connect(pingUri);
-      expect(webSocket, isA<SockJSWrapperWebSocket>());
-      await webSocket?.close();
-      final wSocket = await transport.WebSocket.connect(pingUri);
-      expect(wSocket, isA<SockJSWrapperWebSocket>());
-      await wSocket?.close();
-    });
+        // Properly constructs SockJS implementation of WebSocket
+        final webSocket = await transport.WebSocket.connect(pingUri);
+        expect(webSocket, isA<SockJSWrapperWebSocket>());
+        await webSocket?.close();
+        final wSocket = await transport.WebSocket.connect(pingUri);
+        expect(wSocket, isA<SockJSWrapperWebSocket>());
+        await wSocket?.close();
+      },
+    );
 
-    test(
-        'globalTransportPlatform = BrowserTransportPlatformWithSockJS, connect with override',
-        () async {
+    test('globalTransportPlatform = BrowserTransportPlatformWithSockJS, connect with override', () async {
       transport.globalTransportPlatform = browserTransportPlatformWithSockJS;
 
       // Properly constructs Browser implementation of WebSocket
       final webSocket = await transport.WebSocket.connect(
-          IntegrationPaths.pingUri,
-          transportPlatform: browserTransportPlatform);
+        IntegrationPaths.pingUri,
+        transportPlatform: browserTransportPlatform,
+      );
       expect(webSocket, isA<BrowserWebSocket>());
       await webSocket?.close();
       final wSocket = await transport.WebSocket.connect(
-          IntegrationPaths.pingUri,
-          transportPlatform: browserTransportPlatform);
+        IntegrationPaths.pingUri,
+        transportPlatform: browserTransportPlatform,
+      );
       expect(wSocket, isA<BrowserWebSocket>());
       await wSocket?.close();
     });
@@ -148,12 +159,14 @@ void main() {
       expect(transport.StreamedRequest(), isA<BrowserStreamedRequest>());
 
       // Properly constructs browser implementation of WebSocket
-      final webSocket =
-          await transport.WebSocket.connect(IntegrationPaths.pingUri);
+      final webSocket = await transport.WebSocket.connect(
+        IntegrationPaths.pingUri,
+      );
       expect(webSocket, isA<BrowserWebSocket>());
       await webSocket?.close();
-      final wSocket =
-          await transport.WebSocket.connect(IntegrationPaths.pingUri);
+      final wSocket = await transport.WebSocket.connect(
+        IntegrationPaths.pingUri,
+      );
       expect(wSocket, isA<BrowserWebSocket>());
       await wSocket?.close();
     });
@@ -171,39 +184,46 @@ void main() {
 
         test('requests with matching expectation should be handled', () async {
           final formRequest = transport.FormRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await formRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final jsonRequest = transport.JsonRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await jsonRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final multipartRequest = transport.MultipartRequest(
-              transportPlatform: browserTransportPlatform)
-            ..fields['foo'] = 'bar';
+            transportPlatform: browserTransportPlatform,
+          )..fields['foo'] = 'bar';
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await multipartRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final request =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final request = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await request.get(uri: IntegrationPaths.pingEndpointUri);
 
           final streamedRequest = transport.StreamedRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await streamedRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final requestWithStreamedResponse =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final requestWithStreamedResponse = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await requestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
-          final httpClient =
-              transport.HttpClient(transportPlatform: browserTransportPlatform);
+          final httpClient = transport.HttpClient(
+            transportPlatform: browserTransportPlatform,
+          );
 
           final clientFormRequest = httpClient.newFormRequest();
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
@@ -217,7 +237,8 @@ void main() {
             ..fields['foo'] = 'bar';
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await clientMultipartRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequest = httpClient.newRequest();
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
@@ -226,46 +247,57 @@ void main() {
           final clientStreamedRequest = httpClient.newStreamedRequest();
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await clientStreamedRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequestWithStreamedResponse = httpClient.newRequest();
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await clientRequestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
         });
 
         test('requests with matching handler should be handled', () async {
-          MockTransports.http.when(IntegrationPaths.pingEndpointUri,
-              (request) async => MockResponse.ok());
+          MockTransports.http.when(
+            IntegrationPaths.pingEndpointUri,
+            (request) async => MockResponse.ok(),
+          );
 
           final formRequest = transport.FormRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           await formRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final jsonRequest = transport.JsonRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           await jsonRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final multipartRequest = transport.MultipartRequest(
-              transportPlatform: browserTransportPlatform)
-            ..fields['foo'] = 'bar';
+            transportPlatform: browserTransportPlatform,
+          )..fields['foo'] = 'bar';
           await multipartRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final request =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final request = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           await request.get(uri: IntegrationPaths.pingEndpointUri);
 
           final streamedRequest = transport.StreamedRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           await streamedRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final requestWithStreamedResponse =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final requestWithStreamedResponse = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           await requestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
-          final httpClient =
-              transport.HttpClient(transportPlatform: browserTransportPlatform);
+          final httpClient = transport.HttpClient(
+            transportPlatform: browserTransportPlatform,
+          );
 
           final clientFormRequest = httpClient.newFormRequest();
           await clientFormRequest.get(uri: IntegrationPaths.pingEndpointUri);
@@ -276,145 +308,178 @@ void main() {
           final clientMultipartRequest = httpClient.newMultipartRequest()
             ..fields['foo'] = 'bar';
           await clientMultipartRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequest = httpClient.newRequest();
           await clientRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final clientStreamedRequest = httpClient.newStreamedRequest();
           await clientStreamedRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequestWithStreamedResponse = httpClient.newRequest();
           await clientRequestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
         });
 
-        test('websockets with matching expectation should be handled',
-            () async {
-          final mockWebSocketServer = MockWebSocketServer();
+        test(
+          'websockets with matching expectation should be handled',
+          () async {
+            final mockWebSocketServer = MockWebSocketServer();
 
-          MockTransports.webSocket
-              .expect(IntegrationPaths.pingUri, connectTo: mockWebSocketServer);
-          final webSocket = await transport.WebSocket.connect(
+            MockTransports.webSocket.expect(
               IntegrationPaths.pingUri,
-              transportPlatform: browserTransportPlatform);
-          await webSocket?.close();
-
-          MockTransports.webSocket
-              .expect(IntegrationPaths.pingUri, connectTo: mockWebSocketServer);
-          final sockJS = await transport.WebSocket.connect(
+              connectTo: mockWebSocketServer,
+            );
+            final webSocket = await transport.WebSocket.connect(
               IntegrationPaths.pingUri,
-              transportPlatform: browserTransportPlatformWithSockJS);
-          await sockJS?.close();
+              transportPlatform: browserTransportPlatform,
+            );
+            await webSocket?.close();
 
-          await mockWebSocketServer.shutDown();
-        });
+            MockTransports.webSocket.expect(
+              IntegrationPaths.pingUri,
+              connectTo: mockWebSocketServer,
+            );
+            final sockJS = await transport.WebSocket.connect(
+              IntegrationPaths.pingUri,
+              transportPlatform: browserTransportPlatformWithSockJS,
+            );
+            await sockJS?.close();
+
+            await mockWebSocketServer.shutDown();
+          },
+        );
 
         test('websockets with matching handler should be handled', () async {
           final mockWebSocketServer = MockWebSocketServer();
 
-          MockTransports.webSocket.when(IntegrationPaths.pingUri,
-              handler: (Uri uri,
-                      {Map<String, dynamic>? headers,
-                      Iterable<String>? protocols}) async =>
-                  mockWebSocketServer);
+          MockTransports.webSocket.when(
+            IntegrationPaths.pingUri,
+            handler: (
+              Uri uri, {
+              Map<String, dynamic>? headers,
+              Iterable<String>? protocols,
+            }) async => mockWebSocketServer,
+          );
 
           final webSocket = await transport.WebSocket.connect(
-              IntegrationPaths.pingUri,
-              transportPlatform: browserTransportPlatform);
+            IntegrationPaths.pingUri,
+            transportPlatform: browserTransportPlatform,
+          );
           await webSocket?.close();
 
           final sockJS = await transport.WebSocket.connect(
-              IntegrationPaths.pingUri,
-              transportPlatform: browserTransportPlatformWithSockJS);
+            IntegrationPaths.pingUri,
+            transportPlatform: browserTransportPlatformWithSockJS,
+          );
           await sockJS?.close();
 
           await mockWebSocketServer.shutDown();
         });
 
-        test('requests without expectation or handler should be pending',
-            () async {
-          final formRequest = transport.FormRequest(
-              transportPlatform: browserTransportPlatform);
-          // ignore: unawaited_futures
-          formRequest.get(uri: IntegrationPaths.pingEndpointUri);
+        test(
+          'requests without expectation or handler should be pending',
+          () async {
+            final formRequest = transport.FormRequest(
+              transportPlatform: browserTransportPlatform,
+            );
+            // ignore: unawaited_futures
+            formRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final jsonRequest = transport.JsonRequest(
-              transportPlatform: browserTransportPlatform);
-          // ignore: unawaited_futures
-          jsonRequest.get(uri: IntegrationPaths.pingEndpointUri);
+            final jsonRequest = transport.JsonRequest(
+              transportPlatform: browserTransportPlatform,
+            );
+            // ignore: unawaited_futures
+            jsonRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final multipartRequest = transport.MultipartRequest(
-              transportPlatform: browserTransportPlatform)
-            ..fields['foo'] = 'bar';
-          // ignore: unawaited_futures
-          multipartRequest.get(uri: IntegrationPaths.pingEndpointUri);
+            final multipartRequest = transport.MultipartRequest(
+              transportPlatform: browserTransportPlatform,
+            )..fields['foo'] = 'bar';
+            // ignore: unawaited_futures
+            multipartRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final request =
-              transport.Request(transportPlatform: browserTransportPlatform);
-          // ignore: unawaited_futures
-          request.get(uri: IntegrationPaths.pingEndpointUri);
+            final request = transport.Request(
+              transportPlatform: browserTransportPlatform,
+            );
+            // ignore: unawaited_futures
+            request.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final streamedRequest = transport.StreamedRequest(
-              transportPlatform: browserTransportPlatform);
-          // ignore: unawaited_futures
-          streamedRequest.get(uri: IntegrationPaths.pingEndpointUri);
+            final streamedRequest = transport.StreamedRequest(
+              transportPlatform: browserTransportPlatform,
+            );
+            // ignore: unawaited_futures
+            streamedRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final requestWithStreamedResponse =
-              transport.Request(transportPlatform: browserTransportPlatform);
-          // ignore: unawaited_futures
-          requestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            final requestWithStreamedResponse = transport.Request(
+              transportPlatform: browserTransportPlatform,
+            );
+            // ignore: unawaited_futures
+            requestWithStreamedResponse.streamGet(
+              uri: IntegrationPaths.pingEndpointUri,
+            );
 
-          final httpClient =
-              transport.HttpClient(transportPlatform: browserTransportPlatform);
+            final httpClient = transport.HttpClient(
+              transportPlatform: browserTransportPlatform,
+            );
 
-          final clientFormRequest = httpClient.newFormRequest();
-          // ignore: unawaited_futures
-          clientFormRequest.get(uri: IntegrationPaths.pingEndpointUri);
+            final clientFormRequest = httpClient.newFormRequest();
+            // ignore: unawaited_futures
+            clientFormRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final clientJsonRequest = httpClient.newJsonRequest();
-          // ignore: unawaited_futures
-          clientJsonRequest.get(uri: IntegrationPaths.pingEndpointUri);
+            final clientJsonRequest = httpClient.newJsonRequest();
+            // ignore: unawaited_futures
+            clientJsonRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final clientMultipartRequest = httpClient.newMultipartRequest()
-            ..fields['foo'] = 'bar';
-          // ignore: unawaited_futures
-          clientMultipartRequest.get(uri: IntegrationPaths.pingEndpointUri);
+            final clientMultipartRequest = httpClient.newMultipartRequest()
+              ..fields['foo'] = 'bar';
+            // ignore: unawaited_futures
+            clientMultipartRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final clientRequest = httpClient.newRequest();
-          // ignore: unawaited_futures
-          clientRequest.get(uri: IntegrationPaths.pingEndpointUri);
+            final clientRequest = httpClient.newRequest();
+            // ignore: unawaited_futures
+            clientRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final clientStreamedRequest = httpClient.newStreamedRequest();
-          // ignore: unawaited_futures
-          clientStreamedRequest.get(uri: IntegrationPaths.pingEndpointUri);
+            final clientStreamedRequest = httpClient.newStreamedRequest();
+            // ignore: unawaited_futures
+            clientStreamedRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final clientRequestWithStreamedResponse = httpClient.newRequest();
-          // ignore: unawaited_futures
-          clientRequestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            final clientRequestWithStreamedResponse = httpClient.newRequest();
+            // ignore: unawaited_futures
+            clientRequestWithStreamedResponse.streamGet(
+              uri: IntegrationPaths.pingEndpointUri,
+            );
 
-          await Future.delayed(const Duration(milliseconds: 50));
-          expect(MockTransports.http.numPendingRequests, equals(12));
-          await MockTransports.reset();
-        });
+            await Future.delayed(const Duration(milliseconds: 50));
+            expect(MockTransports.http.numPendingRequests, equals(12));
+            await MockTransports.reset();
+          },
+        );
 
         test(
-            'websockets without expectation or handler should throw StateError',
-            () async {
-          expect(
-              transport.WebSocket.connect(IntegrationPaths.pingUri,
-                  transportPlatform: browserTransportPlatform),
-              throwsStateError);
+          'websockets without expectation or handler should throw StateError',
+          () async {
+            expect(
+              transport.WebSocket.connect(
+                IntegrationPaths.pingUri,
+                transportPlatform: browserTransportPlatform,
+              ),
+              throwsStateError,
+            );
 
-          final pingUri = IntegrationPaths.pingUri.replace(port: sockjsPort);
-          expect(
-              transport.WebSocket.connect(pingUri,
-                  transportPlatform: browserTransportPlatformWithSockJS),
-              throwsStateError);
-        });
+            final pingUri = IntegrationPaths.pingUri.replace(port: sockjsPort);
+            expect(
+              transport.WebSocket.connect(
+                pingUri,
+                transportPlatform: browserTransportPlatformWithSockJS,
+              ),
+              throwsStateError,
+            );
+          },
+        );
       });
 
       group('fallThrough: true', () {
@@ -424,39 +489,46 @@ void main() {
 
         test('requests with matching expectation should be handled', () async {
           final formRequest = transport.FormRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await formRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final jsonRequest = transport.JsonRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await jsonRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final multipartRequest = transport.MultipartRequest(
-              transportPlatform: browserTransportPlatform)
-            ..fields['foo'] = 'bar';
+            transportPlatform: browserTransportPlatform,
+          )..fields['foo'] = 'bar';
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await multipartRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final request =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final request = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await request.get(uri: IntegrationPaths.pingEndpointUri);
 
           final streamedRequest = transport.StreamedRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await streamedRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final requestWithStreamedResponse =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final requestWithStreamedResponse = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await requestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
-          final httpClient =
-              transport.HttpClient(transportPlatform: browserTransportPlatform);
+          final httpClient = transport.HttpClient(
+            transportPlatform: browserTransportPlatform,
+          );
 
           final clientFormRequest = httpClient.newFormRequest();
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
@@ -470,7 +542,8 @@ void main() {
             ..fields['foo'] = 'bar';
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await clientMultipartRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequest = httpClient.newRequest();
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
@@ -479,46 +552,57 @@ void main() {
           final clientStreamedRequest = httpClient.newStreamedRequest();
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await clientStreamedRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequestWithStreamedResponse = httpClient.newRequest();
           MockTransports.http.expect('GET', IntegrationPaths.pingEndpointUri);
           await clientRequestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
         });
 
         test('requests with matching handler should be handled', () async {
-          MockTransports.http.when(IntegrationPaths.pingEndpointUri,
-              (request) async => MockResponse.ok());
+          MockTransports.http.when(
+            IntegrationPaths.pingEndpointUri,
+            (request) async => MockResponse.ok(),
+          );
 
           final formRequest = transport.FormRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           await formRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final jsonRequest = transport.JsonRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           await jsonRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final multipartRequest = transport.MultipartRequest(
-              transportPlatform: browserTransportPlatform)
-            ..fields['foo'] = 'bar';
+            transportPlatform: browserTransportPlatform,
+          )..fields['foo'] = 'bar';
           await multipartRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final request =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final request = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           await request.get(uri: IntegrationPaths.pingEndpointUri);
 
           final streamedRequest = transport.StreamedRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           await streamedRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final requestWithStreamedResponse =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final requestWithStreamedResponse = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           await requestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
-          final httpClient =
-              transport.HttpClient(transportPlatform: browserTransportPlatform);
+          final httpClient = transport.HttpClient(
+            transportPlatform: browserTransportPlatform,
+          );
 
           final clientFormRequest = httpClient.newFormRequest();
           await clientFormRequest.get(uri: IntegrationPaths.pingEndpointUri);
@@ -529,95 +613,118 @@ void main() {
           final clientMultipartRequest = httpClient.newMultipartRequest()
             ..fields['foo'] = 'bar';
           await clientMultipartRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequest = httpClient.newRequest();
           await clientRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final clientStreamedRequest = httpClient.newStreamedRequest();
           await clientStreamedRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequestWithStreamedResponse = httpClient.newRequest();
           await clientRequestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
         });
 
-        test('websockets with matching expectation should be handled',
-            () async {
-          final mockWebSocketServer = MockWebSocketServer();
+        test(
+          'websockets with matching expectation should be handled',
+          () async {
+            final mockWebSocketServer = MockWebSocketServer();
 
-          MockTransports.webSocket
-              .expect(IntegrationPaths.pingUri, connectTo: mockWebSocketServer);
-          final webSocket = await transport.WebSocket.connect(
+            MockTransports.webSocket.expect(
               IntegrationPaths.pingUri,
-              transportPlatform: browserTransportPlatform);
-          await webSocket?.close();
-
-          MockTransports.webSocket
-              .expect(IntegrationPaths.pingUri, connectTo: mockWebSocketServer);
-          final sockJS = await transport.WebSocket.connect(
+              connectTo: mockWebSocketServer,
+            );
+            final webSocket = await transport.WebSocket.connect(
               IntegrationPaths.pingUri,
-              transportPlatform: browserTransportPlatformWithSockJS);
-          await sockJS?.close();
+              transportPlatform: browserTransportPlatform,
+            );
+            await webSocket?.close();
 
-          await mockWebSocketServer.shutDown();
-        });
+            MockTransports.webSocket.expect(
+              IntegrationPaths.pingUri,
+              connectTo: mockWebSocketServer,
+            );
+            final sockJS = await transport.WebSocket.connect(
+              IntegrationPaths.pingUri,
+              transportPlatform: browserTransportPlatformWithSockJS,
+            );
+            await sockJS?.close();
+
+            await mockWebSocketServer.shutDown();
+          },
+        );
 
         test('websockets with matching handler should be handled', () async {
           final mockWebSocketServer = MockWebSocketServer();
 
-          MockTransports.webSocket.when(IntegrationPaths.pingUri,
-              handler: (Uri uri,
-                      {Map<String, dynamic>? headers,
-                      Iterable<String>? protocols}) async =>
-                  mockWebSocketServer);
+          MockTransports.webSocket.when(
+            IntegrationPaths.pingUri,
+            handler: (
+              Uri uri, {
+              Map<String, dynamic>? headers,
+              Iterable<String>? protocols,
+            }) async => mockWebSocketServer,
+          );
 
           final webSocket = await transport.WebSocket.connect(
-              IntegrationPaths.pingUri,
-              transportPlatform: browserTransportPlatform);
+            IntegrationPaths.pingUri,
+            transportPlatform: browserTransportPlatform,
+          );
           await webSocket?.close();
 
           final sockJS = await transport.WebSocket.connect(
-              IntegrationPaths.pingUri,
-              transportPlatform: browserTransportPlatformWithSockJS);
+            IntegrationPaths.pingUri,
+            transportPlatform: browserTransportPlatformWithSockJS,
+          );
           await sockJS?.close();
 
           await mockWebSocketServer.shutDown();
         });
 
-        test(
-            'requests without expectation or handler should switch to real request',
-            () async {
+        test('requests without expectation or handler should switch to real request', () async {
           final formRequest = transport.FormRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           await formRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final jsonRequest = transport.JsonRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           await jsonRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final multipartRequest = transport.MultipartRequest(
-              transportPlatform: browserTransportPlatform)
-            ..fields['foo'] = 'bar'
-            ..files['blob'] = html.Blob([]);
+          final multipartRequest =
+              transport.MultipartRequest(
+                  transportPlatform: browserTransportPlatform,
+                )
+                ..fields['foo'] = 'bar'
+                ..files['blob'] = html.Blob([]);
           await multipartRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final request =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final request = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           await request.get(uri: IntegrationPaths.pingEndpointUri);
 
           final streamedRequest = transport.StreamedRequest(
-              transportPlatform: browserTransportPlatform);
+            transportPlatform: browserTransportPlatform,
+          );
           await streamedRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
-          final requestWithStreamedResponse =
-              transport.Request(transportPlatform: browserTransportPlatform);
+          final requestWithStreamedResponse = transport.Request(
+            transportPlatform: browserTransportPlatform,
+          );
           await requestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
-          final httpClient =
-              transport.HttpClient(transportPlatform: browserTransportPlatform);
+          final httpClient = transport.HttpClient(
+            transportPlatform: browserTransportPlatform,
+          );
 
           final clientFormRequest = httpClient.newFormRequest();
           await clientFormRequest.get(uri: IntegrationPaths.pingEndpointUri);
@@ -629,32 +736,36 @@ void main() {
             ..fields['foo'] = 'bar'
             ..files['blob'] = html.Blob([]);
           await clientMultipartRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequest = httpClient.newRequest();
           await clientRequest.get(uri: IntegrationPaths.pingEndpointUri);
 
           final clientStreamedRequest = httpClient.newStreamedRequest();
           await clientStreamedRequest.get(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
 
           final clientRequestWithStreamedResponse = httpClient.newRequest();
           await clientRequestWithStreamedResponse.streamGet(
-              uri: IntegrationPaths.pingEndpointUri);
+            uri: IntegrationPaths.pingEndpointUri,
+          );
         });
 
-        test(
-            'websockets without expectation or handler should switch to real websocket',
-            () async {
+        test('websockets without expectation or handler should switch to real websocket', () async {
           final webSocket = await transport.WebSocket.connect(
-              IntegrationPaths.pingUri,
-              transportPlatform: browserTransportPlatform);
+            IntegrationPaths.pingUri,
+            transportPlatform: browserTransportPlatform,
+          );
           expect(webSocket, isA<BrowserWebSocket>());
           await webSocket?.close();
 
           final pingUri = IntegrationPaths.pingUri.replace(port: sockjsPort);
-          final sockJS = await transport.WebSocket.connect(pingUri,
-              transportPlatform: browserTransportPlatformWithSockJS);
+          final sockJS = await transport.WebSocket.connect(
+            pingUri,
+            transportPlatform: browserTransportPlatformWithSockJS,
+          );
           expect(sockJS, isA<SockJSWrapperWebSocket>());
           await sockJS?.close();
         });

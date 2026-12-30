@@ -24,20 +24,24 @@ String pathPrefix = '/proxy/http/cross_origin_file_transfer';
 Map<String, Handler> proxyExampleHttpCrossOriginFileTransferRoutes = {
   '$pathPrefix/files/': FilesProxy(),
   '$pathPrefix/download': DownloadProxy(),
-  '$pathPrefix/upload': UploadProxy()
+  '$pathPrefix/upload': UploadProxy(),
 };
 
-Uri filesEndpoint =
-    Uri.parse('http://localhost:8024/http/cross_origin_file_transfer/files/');
-Uri uploadEndpoint =
-    Uri.parse('http://localhost:8024/http/cross_origin_file_transfer/upload');
-Uri downloadEndpoint =
-    Uri.parse('http://localhost:8024/http/cross_origin_file_transfer/download');
+Uri filesEndpoint = Uri.parse(
+  'http://localhost:8024/http/cross_origin_file_transfer/files/',
+);
+Uri uploadEndpoint = Uri.parse(
+  'http://localhost:8024/http/cross_origin_file_transfer/upload',
+);
+Uri downloadEndpoint = Uri.parse(
+  'http://localhost:8024/http/cross_origin_file_transfer/download',
+);
 
 transport.HttpClient? client;
 transport.HttpClient getHttpClient() {
-  return client ??=
-      transport.HttpClient(transportPlatform: vmTransportPlatform);
+  return client ??= transport.HttpClient(
+    transportPlatform: vmTransportPlatform,
+  );
 }
 
 class FilesProxy extends Handler {
@@ -91,8 +95,9 @@ class UploadProxy extends Handler {
     request.headers.forEach((name, values) {
       headers[name] = values.join(', ');
     });
-    final contentType =
-        transport.MediaType.parse(request.headers.value('content-type')!);
+    final contentType = transport.MediaType.parse(
+      request.headers.value('content-type')!,
+    );
     final proxyRequest = getHttpClient().newStreamedRequest()
       ..headers = headers
       ..body = request.cast<List<int>>()
@@ -138,7 +143,8 @@ class DownloadProxy extends Handler {
 
     proxyRequest.downloadProgress.listen((progress) {
       print(
-          'Downloading ${request.uri.queryParameters['file']}: ${progress.percent}%');
+        'Downloading ${request.uri.queryParameters['file']}: ${progress.percent}%',
+      );
     });
 
     transport.StreamedResponse proxyResponse;

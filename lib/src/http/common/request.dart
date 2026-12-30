@@ -39,13 +39,13 @@ abstract class CommonRequest extends Object
     with FluriMixin
     implements BaseRequest, RequestDispatchers {
   CommonRequest(TransportPlatform? transportPlatform)
-      : this._transportPlatform = transportPlatform {
+    : this._transportPlatform = transportPlatform {
     autoRetry = RequestAutoRetry(this);
   }
 
   // ignore: deprecated_member_use_from_same_package
   CommonRequest.fromClient(Client wTransportClient, this.client)
-      : this._wTransportClient = wTransportClient {
+    : this._wTransportClient = wTransportClient {
     autoRetry = RequestAutoRetry(this);
   }
 
@@ -181,7 +181,8 @@ abstract class CommonRequest extends Object
   @override
   set contentLength(int? length) {
     throw UnsupportedError(
-        'The content-length of a request cannot be set manually when the request body is known in advance.');
+      'The content-length of a request cannot be set manually when the request body is known in advance.',
+    );
   }
 
   /// Content-type of this request. Set automatically based on the body type and
@@ -243,7 +244,8 @@ abstract class CommonRequest extends Object
     _encoding = encoding;
     if (!_wasContentTypeSetManually) {
       updateContentType(
-          contentType!.change(parameters: {'charset': encoding.name}));
+        contentType!.change(parameters: {'charset': encoding.name}),
+      );
     }
   }
 
@@ -345,8 +347,9 @@ abstract class CommonRequest extends Object
   ///
   /// This logic is platform-specific and should be implemented by the subclass.
   Future<BaseResponse> sendRequestAndFetchResponse(
-      FinalizedRequest finalizedRequest,
-      {bool streamResponse = false});
+    FinalizedRequest finalizedRequest, {
+    bool streamResponse = false,
+  });
 
   /// Cancel this request. If the request has already finished, this will do
   /// nothing.
@@ -366,8 +369,13 @@ abstract class CommonRequest extends Object
   /// Check if this request has been canceled.
   void checkForCancellation({BaseResponse? response}) {
     if (isCanceled) {
-      final error = RequestException(method, uri, this, response,
-          _cancellationError ?? Exception('Request canceled'));
+      final error = RequestException(
+        method,
+        uri,
+        this,
+        response,
+        _cancellationError ?? Exception('Request canceled'),
+      );
       autoRetry.failures.add(error);
       throw error;
     }
@@ -463,11 +471,17 @@ abstract class CommonRequest extends Object
     final finalizedHeaders = finalizeHeaders();
     final finalizedBody = await finalizeBody(body);
     final finalizedRequest = FinalizedRequest(
-        method!, uri, finalizedHeaders, finalizedBody, withCredentials);
+      method!,
+      uri,
+      finalizedHeaders,
+      finalizedBody,
+      withCredentials,
+    );
 
     if (isSent)
       throw StateError(
-          'Request ($this) has already been sent - it cannot be sent again.');
+        'Request ($this) has already been sent - it cannot be sent again.',
+      );
     isSent = true;
 
     return finalizedRequest;
@@ -491,7 +505,8 @@ abstract class CommonRequest extends Object
   void verifyUnsent() {
     if (isSent)
       throw StateError(
-          'Request ($this) has already been sent and can no longer be modified.');
+        'Request ($this) has already been sent and can no longer be modified.',
+      );
   }
 
   @override
@@ -523,117 +538,215 @@ abstract class CommonRequest extends Object
   }
 
   @override
-  Future<Response> patch(
-      {dynamic body, Map<String, String>? headers, Uri? uri}) async {
-    final response =
-        await _send('PATCH', body: body, headers: headers, uri: uri);
+  Future<Response> patch({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      'PATCH',
+      body: body,
+      headers: headers,
+      uri: uri,
+    );
     assert(response is Response, 'patch() should return a Response');
     return response as Response;
   }
 
   @override
-  Future<Response> post(
-      {dynamic body, Map<String, String>? headers, Uri? uri}) async {
-    final response =
-        await _send('POST', body: body, headers: headers, uri: uri);
+  Future<Response> post({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      'POST',
+      body: body,
+      headers: headers,
+      uri: uri,
+    );
     assert(response is Response, 'post() should return a Response');
     return response as Response;
   }
 
   @override
-  Future<Response> put(
-      {dynamic body, Map<String, String>? headers, Uri? uri}) async {
+  Future<Response> put({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
     final response = await _send('PUT', body: body, headers: headers, uri: uri);
     assert(response is Response, 'put() should return a Response');
     return response as Response;
   }
 
   @override
-  Future<Response> send(String? method,
-      {dynamic body, Map<String, String>? headers, Uri? uri}) async {
-    final response =
-        await _send(method, body: body, headers: headers, uri: uri);
+  Future<Response> send(
+    String? method, {
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      method,
+      body: body,
+      headers: headers,
+      uri: uri,
+    );
     assert(response is Response, 'send() should return a Response');
     return response as Response;
   }
 
   @override
-  Future<StreamedResponse> streamDelete(
-      {Map<String, String>? headers, Uri? uri}) async {
-    final response =
-        await _send('DELETE', headers: headers, streamResponse: true, uri: uri);
-    assert(response is StreamedResponse,
-        'streamDelete() should return a StreamedResponse');
+  Future<StreamedResponse> streamDelete({
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      'DELETE',
+      headers: headers,
+      streamResponse: true,
+      uri: uri,
+    );
+    assert(
+      response is StreamedResponse,
+      'streamDelete() should return a StreamedResponse',
+    );
     return response as StreamedResponse;
   }
 
   @override
-  Future<StreamedResponse> streamGet(
-      {Map<String, String>? headers, Uri? uri}) async {
-    final response =
-        await _send('GET', headers: headers, streamResponse: true, uri: uri);
-    assert(response is StreamedResponse,
-        'streamGet() should return a StreamedResponse');
+  Future<StreamedResponse> streamGet({
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      'GET',
+      headers: headers,
+      streamResponse: true,
+      uri: uri,
+    );
+    assert(
+      response is StreamedResponse,
+      'streamGet() should return a StreamedResponse',
+    );
     return response as StreamedResponse;
   }
 
   @override
-  Future<StreamedResponse> streamHead(
-      {Map<String, String>? headers, Uri? uri}) async {
-    final response =
-        await _send('HEAD', headers: headers, streamResponse: true, uri: uri);
-    assert(response is StreamedResponse,
-        'streamHead() should return a StreamedResponse');
+  Future<StreamedResponse> streamHead({
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      'HEAD',
+      headers: headers,
+      streamResponse: true,
+      uri: uri,
+    );
+    assert(
+      response is StreamedResponse,
+      'streamHead() should return a StreamedResponse',
+    );
     return response as StreamedResponse;
   }
 
   @override
-  Future<StreamedResponse> streamOptions(
-      {Map<String, String>? headers, Uri? uri}) async {
-    final response = await _send('OPTIONS',
-        headers: headers, streamResponse: true, uri: uri);
-    assert(response is StreamedResponse,
-        'streamOptions() should return a StreamedResponse');
+  Future<StreamedResponse> streamOptions({
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      'OPTIONS',
+      headers: headers,
+      streamResponse: true,
+      uri: uri,
+    );
+    assert(
+      response is StreamedResponse,
+      'streamOptions() should return a StreamedResponse',
+    );
     return response as StreamedResponse;
   }
 
   @override
-  Future<StreamedResponse> streamPatch(
-      {dynamic body, Map<String, String>? headers, Uri? uri}) async {
-    final response = await _send('PATCH',
-        body: body, headers: headers, streamResponse: true, uri: uri);
-    assert(response is StreamedResponse,
-        'streamPatch() should return a StreamedResponse');
+  Future<StreamedResponse> streamPatch({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      'PATCH',
+      body: body,
+      headers: headers,
+      streamResponse: true,
+      uri: uri,
+    );
+    assert(
+      response is StreamedResponse,
+      'streamPatch() should return a StreamedResponse',
+    );
     return response as StreamedResponse;
   }
 
   @override
-  Future<StreamedResponse> streamPost(
-      {dynamic body, Map<String, String>? headers, Uri? uri}) async {
-    final response = await _send('POST',
-        body: body, headers: headers, streamResponse: true, uri: uri);
-    assert(response is StreamedResponse,
-        'streamPost() should return a StreamedResponse');
+  Future<StreamedResponse> streamPost({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      'POST',
+      body: body,
+      headers: headers,
+      streamResponse: true,
+      uri: uri,
+    );
+    assert(
+      response is StreamedResponse,
+      'streamPost() should return a StreamedResponse',
+    );
     return response as StreamedResponse;
   }
 
   @override
-  Future<StreamedResponse> streamPut(
-      {dynamic body, Map<String, String>? headers, Uri? uri}) async {
-    final response = await _send('PUT',
-        body: body, headers: headers, streamResponse: true, uri: uri);
-    assert(response is StreamedResponse,
-        'streamPut() should return a StreamedResponse');
+  Future<StreamedResponse> streamPut({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      'PUT',
+      body: body,
+      headers: headers,
+      streamResponse: true,
+      uri: uri,
+    );
+    assert(
+      response is StreamedResponse,
+      'streamPut() should return a StreamedResponse',
+    );
     return response as StreamedResponse;
   }
 
   @override
-  Future<StreamedResponse> streamSend(String? method,
-      {dynamic body, Map<String, String>? headers, Uri? uri}) async {
-    final response = await _send(method,
-        body: body, headers: headers, streamResponse: true, uri: uri);
-    assert(response is StreamedResponse,
-        'streamSend() should return a StreamedResponse');
+  Future<StreamedResponse> streamSend(
+    String? method, {
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  }) async {
+    final response = await _send(
+      method,
+      body: body,
+      headers: headers,
+      streamResponse: true,
+      uri: uri,
+    );
+    assert(
+      response is StreamedResponse,
+      'streamSend() should return a StreamedResponse',
+    );
     return response as StreamedResponse;
   }
 
@@ -650,11 +763,15 @@ abstract class CommonRequest extends Object
   }
 
   /// Determine if this request failure is eligible for retry.
-  Future<bool> _canRetry(FinalizedRequest request, BaseResponse? response,
-      RequestException requestException) async {
+  Future<bool> _canRetry(
+    FinalizedRequest request,
+    BaseResponse? response,
+    RequestException requestException,
+  ) async {
     if (!autoRetry.enabled ||
         !autoRetry.supported ||
-        autoRetry.didExceedMaxNumberOfAttempts) return false;
+        autoRetry.didExceedMaxNumberOfAttempts)
+      return false;
 
     // If the request was explicitly canceled, then there is no reason to retry.
     if (isCanceled) return false;
@@ -691,7 +808,9 @@ abstract class CommonRequest extends Object
     isTimedOut = true;
 
     _timeoutError = TimeoutException(
-        'Request took too long to complete.', autoRetry.timeoutThreshold);
+      'Request took too long to complete.',
+      autoRetry.timeoutThreshold,
+    );
     _timeoutCompleter.complete();
   }
 
@@ -713,11 +832,13 @@ abstract class CommonRequest extends Object
   /// During this process, we check for cancellation several times and catch any
   /// errors that may be thrown. These errors are wrapped in a
   /// [RequestException] and rethrown.
-  Future<BaseResponse> _send(String? method,
-      {body,
-      Map<String, String>? headers,
-      bool? streamResponse,
-      Uri? uri}) async {
+  Future<BaseResponse> _send(
+    String? method, {
+    body,
+    Map<String, String>? headers,
+    bool? streamResponse,
+    Uri? uri,
+  }) async {
     autoRetry.numAttempts++;
 
     // Use a completer so that an exception can be wrapped in a RequestException
@@ -729,7 +850,8 @@ abstract class CommonRequest extends Object
     }
     if (this.method == null) {
       throw StateError(
-          'Request: Cannot send a request without an HTTP method.');
+        'Request: Cannot send a request without an HTTP method.',
+      );
     }
     this.method = method;
     if (uri != null) {
@@ -759,7 +881,10 @@ abstract class CommonRequest extends Object
     if (isMockAware &&
         MockTransportsInternal.fallThrough &&
         !MockHttpInternal.hasHandlerForRequest(
-            this.method, this.uri, this.headers)) {
+          this.method,
+          this.uri,
+          this.headers,
+        )) {
       final realRequest = switchToRealRequest();
       return streamResponse
           ? realRequest.streamSend(method, body: body)
@@ -794,17 +919,21 @@ abstract class CommonRequest extends Object
 
       // Attempt to fetch the response.
       // ignore: unawaited_futures
-      sendRequestAndFetchResponse(finalizedRequest,
-              streamResponse: streamResponse)
-          .then((r) {
-        if (!maybeResponseCompleter.isCompleted) {
-          maybeResponseCompleter.complete(r);
-        }
-      }, onError: (error, stackTrace) {
-        if (!maybeResponseCompleter.isCompleted) {
-          maybeResponseCompleter.completeError(error, stackTrace);
-        }
-      });
+      sendRequestAndFetchResponse(
+        finalizedRequest,
+        streamResponse: streamResponse,
+      ).then(
+        (r) {
+          if (!maybeResponseCompleter.isCompleted) {
+            maybeResponseCompleter.complete(r);
+          }
+        },
+        onError: (error, stackTrace) {
+          if (!maybeResponseCompleter.isCompleted) {
+            maybeResponseCompleter.completeError(error, stackTrace);
+          }
+        },
+      );
 
       // Listen for cancellation and request timeout and break out of the
       // response fetching early if it occurs before the request has finished.
@@ -845,7 +974,8 @@ abstract class CommonRequest extends Object
         try {
           // If any of the response interceptors return null, default to the
           // original response.
-          response = await responseInterceptor!(finalizedRequest, response) ??
+          response =
+              await responseInterceptor!(finalizedRequest, response) ??
               response;
         } catch (e) {
           // We try to apply the response interceptor even if the request fails,
@@ -863,8 +993,13 @@ abstract class CommonRequest extends Object
 
       Object exception = e;
       if (exception is! RequestException) {
-        exception =
-            RequestException(method, this.uri, this, maybeResponse, exception);
+        exception = RequestException(
+          method,
+          this.uri,
+          this,
+          maybeResponse,
+          exception,
+        );
       }
       RequestException requestException = exception;
 
@@ -872,9 +1007,17 @@ abstract class CommonRequest extends Object
       // response interceptor was the cause of failure.
       if (responseInterceptor != null && !responseInterceptorThrew) {
         maybeResponse = await responseInterceptor!(
-            finalizedRequest, maybeResponse, requestException);
+          finalizedRequest,
+          maybeResponse,
+          requestException,
+        );
         requestException = RequestException(
-            method, this.uri, this, maybeResponse, requestException.error);
+          method,
+          this.uri,
+          this,
+          maybeResponse,
+          requestException.error,
+        );
       }
 
       // Store the failure for context.
@@ -887,27 +1030,32 @@ abstract class CommonRequest extends Object
 
         // If retry back-off is configured, wait as necessary.
         _backOffCalculator ??= utils.AdvancedBackOffCalculator();
-        final backOff =
-            utils.calculateBackOff(autoRetry, calculator: _backOffCalculator);
+        final backOff = utils.calculateBackOff(
+          autoRetry,
+          calculator: _backOffCalculator,
+        );
 
         if (backOff != null) {
           await Future.delayed(backOff);
         }
 
         // ignore: unawaited_futures
-        _retry(streamResponse).then((retryResponse) {
-          if (!retryCompleter.isCompleted) {
-            response = maybeResponse = retryResponse;
-            retrySucceeded = true;
-            retryCompleter.complete();
-          }
-        }, onError: (retryError, retryStackTrace) {
-          if (!retryCompleter.isCompleted) {
-            requestException = retryError;
-            // TODO: Combine stack trace from above with the retry stack trace?
-            retryCompleter.complete();
-          }
-        });
+        _retry(streamResponse).then(
+          (retryResponse) {
+            if (!retryCompleter.isCompleted) {
+              response = maybeResponse = retryResponse;
+              retrySucceeded = true;
+              retryCompleter.complete();
+            }
+          },
+          onError: (retryError, retryStackTrace) {
+            if (!retryCompleter.isCompleted) {
+              requestException = retryError;
+              // TODO: Combine stack trace from above with the retry stack trace?
+              retryCompleter.complete();
+            }
+          },
+        );
 
         // Listen for cancellation and break out of the retry early if
         // cancellation occurs before the retry has finished.

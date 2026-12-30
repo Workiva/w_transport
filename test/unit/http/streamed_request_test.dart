@@ -50,7 +50,7 @@ void main() {
 
         final chunks = <List<int>>[
           [1, 2],
-          [3, 4]
+          [3, 4],
         ];
         request.body = Stream.fromIterable(chunks);
         expect(await request.body!.toList(), equals(chunks));
@@ -69,17 +69,21 @@ void main() {
 
         final request = transport.StreamedRequest();
         await request.post(
-            uri: uri, body: Stream.fromIterable([utf8.encode('body')]));
+          uri: uri,
+          body: Stream.fromIterable([utf8.encode('body')]),
+        );
         expect(await c.future, equals('body'));
       });
 
-      test('setting body in request dispatcher should throw on invalid data',
-          () async {
-        final uri = Uri.parse('/test');
+      test(
+        'setting body in request dispatcher should throw on invalid data',
+        () async {
+          final uri = Uri.parse('/test');
 
-        final request = transport.StreamedRequest();
-        expect(request.post(uri: uri, body: 'body'), throwsArgumentError);
-      });
+          final request = transport.StreamedRequest();
+          expect(request.post(uri: uri, body: 'body'), throwsArgumentError);
+        },
+      );
 
       test('body should be unmodifiable once sent', () async {
         final uri = Uri.parse('/test');
@@ -88,7 +92,7 @@ void main() {
         await request.post(uri: uri);
         expect(() {
           request.body = Stream.fromIterable([
-            [1, 2]
+            [1, 2],
           ]);
         }, throwsStateError);
       });
@@ -127,15 +131,14 @@ void main() {
         expect(request.contentType!.parameters['charset'], equals(ascii.name));
       });
 
-      test(
-          'setting encoding should not update content-type if content-type has been set manually',
-          () {
+      test('setting encoding should not update content-type if content-type has been set manually', () {
         final request = transport.StreamedRequest();
         expect(request.contentType!.parameters['charset'], equals(utf8.name));
 
         // Manually override content-type.
-        request.contentType =
-            MediaType('application', 'x-custom', {'charset': latin1.name});
+        request.contentType = MediaType('application', 'x-custom', {
+          'charset': latin1.name,
+        });
         expect(request.contentType!.mimeType, equals('application/x-custom'));
         expect(request.contentType!.parameters['charset'], equals(latin1.name));
 
@@ -170,7 +173,7 @@ void main() {
         final request = transport.StreamedRequest()
           ..contentType = MediaType('application', 'x-custom')
           ..body = Stream.fromIterable([
-            [1, 2]
+            [1, 2],
           ]);
         await request.post(uri: uri);
       });

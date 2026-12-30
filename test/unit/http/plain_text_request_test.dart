@@ -63,21 +63,23 @@ void main() {
         expect(request.body, equals(''));
       });
 
-      test('setting body in request dispatcher is supported (string)',
-          () async {
-        final uri = Uri.parse('/test');
+      test(
+        'setting body in request dispatcher is supported (string)',
+        () async {
+          final uri = Uri.parse('/test');
 
-        final c = Completer<String>();
-        MockTransports.http.when(uri, (FinalizedRequest request) async {
-          transport.HttpBody body = request.body as transport.HttpBody;
-          c.complete(body.asString());
-          return MockResponse.ok();
-        });
+          final c = Completer<String>();
+          MockTransports.http.when(uri, (FinalizedRequest request) async {
+            transport.HttpBody body = request.body as transport.HttpBody;
+            c.complete(body.asString());
+            return MockResponse.ok();
+          });
 
-        final request = transport.Request();
-        await request.post(uri: uri, body: 'body');
-        expect(await c.future, equals('body'));
-      });
+          final request = transport.Request();
+          await request.post(uri: uri, body: 'body');
+          expect(await c.future, equals('body'));
+        },
+      );
 
       test('setting body in request dispatcher is supported (bytes)', () async {
         final uri = Uri.parse('/test');
@@ -94,14 +96,18 @@ void main() {
         expect(await c.future, equals('body'));
       });
 
-      test('setting body in request dispatcher should throw if invalid',
-          () async {
-        final uri = Uri.parse('/test');
+      test(
+        'setting body in request dispatcher should throw if invalid',
+        () async {
+          final uri = Uri.parse('/test');
 
-        final request = transport.Request();
-        expect(request.post(uri: uri, body: {'invalid': 'map'}),
-            throwsArgumentError);
-      });
+          final request = transport.Request();
+          expect(
+            request.post(uri: uri, body: {'invalid': 'map'}),
+            throwsArgumentError,
+          );
+        },
+      );
 
       test('body should be unmodifiable once sent', () async {
         final uri = Uri.parse('/test');
@@ -141,15 +147,14 @@ void main() {
         expect(request.contentType!.parameters['charset'], equals(ascii.name));
       });
 
-      test(
-          'setting encoding should not update content-type if content-type has been set manually',
-          () {
+      test('setting encoding should not update content-type if content-type has been set manually', () {
         final request = transport.Request();
         expect(request.contentType!.parameters['charset'], equals(utf8.name));
 
         // Manually override content-type.
-        request.contentType =
-            MediaType('application', 'x-custom', {'charset': latin1.name});
+        request.contentType = MediaType('application', 'x-custom', {
+          'charset': latin1.name,
+        });
         expect(request.contentType!.mimeType, equals('application/x-custom'));
         expect(request.contentType!.parameters['charset'], equals(latin1.name));
 

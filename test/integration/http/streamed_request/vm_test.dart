@@ -33,9 +33,9 @@ void main() {
     runStreamedRequestSuite(vmTransportPlatform);
 
     test('underlying HttpRequest configuration', () async {
-      final request =
-          transport.StreamedRequest(transportPlatform: vmTransportPlatform)
-            ..uri = IntegrationPaths.reflectEndpointUri;
+      final request = transport.StreamedRequest(
+        transportPlatform: vmTransportPlatform,
+      )..uri = IntegrationPaths.reflectEndpointUri;
       request.configure((request) async {
         (request as HttpClientRequest).headers.set('x-configured', 'true');
       });

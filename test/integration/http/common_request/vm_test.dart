@@ -31,8 +31,9 @@ void main() {
 
     group('MultipartRequest', () {
       test('adding invalid type as file throws', () {
-        final request =
-            transport.MultipartRequest(transportPlatform: vmTransportPlatform);
+        final request = transport.MultipartRequest(
+          transportPlatform: vmTransportPlatform,
+        );
         request.files['test'] = 'not a file';
         expect(() => request.contentLength, throwsUnsupportedError);
         expect(request.post(uri: Uri.parse('/test')), throwsUnsupportedError);

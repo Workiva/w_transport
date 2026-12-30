@@ -33,8 +33,12 @@ class MultipartFile {
 
   /// Construct a [MultipartFile] by supplying the file contents and the file
   /// length. Optionally include a filename and content-type.
-  factory MultipartFile(Stream<List<int>> byteStream, int length,
-      {MediaType? contentType, String? filename}) {
+  factory MultipartFile(
+    Stream<List<int>> byteStream,
+    int length, {
+    MediaType? contentType,
+    String? filename,
+  }) {
     if (contentType == null) {
       var mimeType = filename != null ? mime.lookupMimeType(filename) : null;
       if (mimeType == null) {
@@ -46,7 +50,11 @@ class MultipartFile {
   }
 
   MultipartFile._(
-      this.byteStream, this.length, this._contentType, this.filename);
+    this.byteStream,
+    this.length,
+    this._contentType,
+    this.filename,
+  );
 
   /// File content-type. Defaults to "application/octet-stream".
   MediaType get contentType => _contentType;

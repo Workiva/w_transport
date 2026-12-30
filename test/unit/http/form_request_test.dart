@@ -54,7 +54,9 @@ void main() {
           ..fields['field1'] = 'value1'
           ..fields['field2'] = 'value2';
         expect(
-            request.fields, equals({'field1': 'value1', 'field2': 'value2'}));
+          request.fields,
+          equals({'field1': 'value1', 'field2': 'value2'}),
+        );
       });
 
       test('setting body in request dispatcher is supported', () async {
@@ -72,13 +74,15 @@ void main() {
         expect(await c.future, equals('field=value'));
       });
 
-      test('setting body in request dispatcher should throw if invalid',
-          () async {
-        final uri = Uri.parse('/test');
+      test(
+        'setting body in request dispatcher should throw if invalid',
+        () async {
+          final uri = Uri.parse('/test');
 
-        final request = transport.FormRequest();
-        expect(request.post(uri: uri, body: 'invalid'), throwsArgumentError);
-      });
+          final request = transport.FormRequest();
+          expect(request.post(uri: uri, body: 'invalid'), throwsArgumentError);
+        },
+      );
 
       test('body should be unmodifiable once sent', () async {
         final uri = Uri.parse('/test');
@@ -118,15 +122,14 @@ void main() {
         expect(request.contentType!.parameters['charset'], equals(ascii.name));
       });
 
-      test(
-          'setting encoding should not update content-type if content-type has been set manually',
-          () {
+      test('setting encoding should not update content-type if content-type has been set manually', () {
         final request = transport.FormRequest();
         expect(request.contentType!.parameters['charset'], equals(utf8.name));
 
         // Manually override content-type.
-        request.contentType =
-            MediaType('application', 'x-custom', {'charset': latin1.name});
+        request.contentType = MediaType('application', 'x-custom', {
+          'charset': latin1.name,
+        });
         expect(request.contentType!.mimeType, equals('application/x-custom'));
         expect(request.contentType!.parameters['charset'], equals(latin1.name));
 

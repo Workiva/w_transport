@@ -27,30 +27,43 @@ class VMWebSocket extends CommonWebSocket implements WebSocket {
   io.WebSocket _webSocket;
 
   VMWebSocket._(this._webSocket) : super() {
-    webSocketSubscription = _webSocket.listen(onIncomingData, onDone: () {
-      closeCode = _webSocket.closeCode;
-      closeReason = _webSocket.closeReason;
-      onIncomingDone();
-    });
+    webSocketSubscription = _webSocket.listen(
+      onIncomingData,
+      onDone: () {
+        closeCode = _webSocket.closeCode;
+        closeReason = _webSocket.closeReason;
+        onIncomingDone();
+      },
+    );
   }
 
-  static Future<WebSocket> connect(Uri uri,
-      {Map<String, dynamic>? headers, Iterable<String>? protocols}) async {
+  static Future<WebSocket> connect(
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) async {
     // Note: closing this sink is handled by VMWSocket
     // ignore: close_sinks
     io.WebSocket webSocket;
     bool wasSuccessful = false;
     try {
-      webSocket = await io.WebSocket.connect(uri.toString(),
-          headers: headers, protocols: protocols);
+      webSocket = await io.WebSocket.connect(
+        uri.toString(),
+        headers: headers,
+        protocols: protocols,
+      );
       wasSuccessful = true;
     } on io.HttpException catch (e) {
       throw WebSocketException(e.toString());
     } on io.SocketException catch (e) {
       throw WebSocketException(e.toString());
     } finally {
-      emitWebSocketConnectEvent(newWebSocketConnectEvent(
-          url: uri.toString(), wasSuccessful: wasSuccessful));
+      emitWebSocketConnectEvent(
+        newWebSocketConnectEvent(
+          url: uri.toString(),
+          wasSuccessful: wasSuccessful,
+        ),
+      );
     }
 
     return VMWebSocket._(webSocket);
@@ -93,7 +106,8 @@ class VMWebSocket extends CommonWebSocket implements WebSocket {
   void validateOutgoingData(Object data) {
     if (data is! String && data is! List<int>) {
       throw ArgumentError(
-          'WebSocket data type must be a String or a List<int>.');
+        'WebSocket data type must be a String or a List<int>.',
+      );
     }
   }
 }

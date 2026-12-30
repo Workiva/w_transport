@@ -13,7 +13,8 @@
 // limitations under the License.
 
 @Deprecated(
-    v3Deprecation + 'Import \'package:w_transport/browser.dart\' instead.')
+  v3Deprecation + 'Import \'package:w_transport/browser.dart\' instead.',
+)
 library w_transport.w_transport_browser;
 
 import 'package:w_transport/src/constants.dart' show v3Deprecation;

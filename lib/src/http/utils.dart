@@ -39,8 +39,11 @@ Duration? calculateBackOff(
   Duration? backOff;
   switch (autoRetry.backOff.method) {
     case RetryBackOffMethod.exponential:
-      backOff = _calculateExponentialBackOff(autoRetry,
-          random: random, calculator: calculator);
+      backOff = _calculateExponentialBackOff(
+        autoRetry,
+        random: random,
+        calculator: calculator,
+      );
       break;
     case RetryBackOffMethod.fixed:
       backOff = _calculateFixedBackOff(autoRetry);
@@ -51,31 +54,38 @@ Duration? calculateBackOff(
   return backOff;
 }
 
-Duration _calculateExponentialBackOff(RequestAutoRetry autoRetry,
-    {@visibleForTesting Random? random,
-    AdvancedBackOffCalculator? calculator}) {
+Duration _calculateExponentialBackOff(
+  RequestAutoRetry autoRetry, {
+  @visibleForTesting Random? random,
+  AdvancedBackOffCalculator? calculator,
+}) {
   if (autoRetry.backOff.withJitter) {
     if (calculator == null) {
       throw StateError(
-          'Cannot calculate advanced jitter without an instance of AdvancedBackOffCalculator');
+        'Cannot calculate advanced jitter without an instance of AdvancedBackOffCalculator',
+      );
     }
-    final jitteredBackOff =
-        calculator.calculateAdvancedExponentialJitteredBackOffInMs(
-            autoRetry.numAttempts, autoRetry.backOff.interval!,
-            random: random);
+    final jitteredBackOff = calculator
+        .calculateAdvancedExponentialJitteredBackOffInMs(
+          autoRetry.numAttempts,
+          autoRetry.backOff.interval!,
+          random: random,
+        );
     // If we're over the maximum duration, fall back to a fixed maxInterval with full jitter
     if (jitteredBackOff > autoRetry.backOff.maxInterval!.inMilliseconds) {
       return Duration(
-          milliseconds:
-              (autoRetry.backOff.maxInterval!.inMilliseconds.toDouble() *
-                      (random ?? Random()).nextDouble())
-                  .toInt());
+        milliseconds:
+            (autoRetry.backOff.maxInterval!.inMilliseconds.toDouble() *
+                    (random ?? Random()).nextDouble())
+                .toInt(),
+      );
     }
     return Duration(milliseconds: jitteredBackOff);
   }
 
   return Duration(
-      milliseconds: _calculateUnjitteredExponentialBackOffInMs(autoRetry));
+    milliseconds: _calculateUnjitteredExponentialBackOffInMs(autoRetry),
+  );
 }
 
 /// Use this class to calculate exponential backoff with jitter.
@@ -94,8 +104,10 @@ class AdvancedBackOffCalculator {
   /// Taken from https://github.com/Polly-Contrib/Polly.Contrib.WaitAndRetry/blob/master/src/Polly.Contrib.WaitAndRetry/Backoff.DecorrelatedJitterV2.cs#L35-L65
   /// See the details here: https://github.com/Polly-Contrib/Polly.Contrib.WaitAndRetry#wait-and-retry-with-jittered-back-off
   int calculateAdvancedExponentialJitteredBackOffInMs(
-      int numTotalAttempts, Duration backOffInterval,
-      {@visibleForTesting Random? random}) {
+    int numTotalAttempts,
+    Duration backOffInterval, {
+    @visibleForTesting Random? random,
+  }) {
     // We subtract 1 from the numAttempts since the algorithm uses previous
     // _retry_ attempts, and `numTotalAttempts` is _total_ attempts, meaning
     // it will always be 1 greater than the number of _retry_ attempts.
@@ -111,7 +123,8 @@ class AdvancedBackOffCalculator {
 }
 
 int _calculateUnjitteredExponentialBackOffInMs(autoRetry) {
-  int backOffInMs = autoRetry.backOff.interval.inMilliseconds *
+  int backOffInMs =
+      autoRetry.backOff.interval.inMilliseconds *
       pow(_exponentialBase, autoRetry.numAttempts);
   return min(autoRetry.backOff.maxInterval.inMilliseconds, backOffInMs);
 }
@@ -140,8 +153,10 @@ Duration _calculateFixedBackOff(RequestAutoRetry autoRetry) {
   if (autoRetry.backOff.withJitter) {
     final random = Random();
     return Duration(
-        milliseconds: autoRetry.backOff.interval!.inMilliseconds ~/ 2 +
-            random.nextInt(autoRetry.backOff.interval!.inMilliseconds).toInt());
+      milliseconds:
+          autoRetry.backOff.interval!.inMilliseconds ~/ 2 +
+          random.nextInt(autoRetry.backOff.interval!.inMilliseconds).toInt(),
+    );
   } else {
     return autoRetry.backOff.interval!;
   }
@@ -191,8 +206,10 @@ MediaType parseContentTypeFromHeaders(Map<String, String> headers) {
 /// If no `charset` parameter is specified or if a corresponding [Encoding]
 /// cannot be found for the given `charset`, the [fallback] encoding will be
 /// returned.
-Encoding? parseEncodingFromContentType(MediaType? contentType,
-    {Encoding? fallback}) {
+Encoding? parseEncodingFromContentType(
+  MediaType? contentType, {
+  Encoding? fallback,
+}) {
   if (contentType == null) return fallback;
   if (contentType.parameters['charset'] == null) return fallback;
   final encoding = Encoding.getByName(contentType.parameters['charset']);
@@ -206,13 +223,18 @@ Encoding? parseEncodingFromContentType(MediaType? contentType,
 /// cannot be found for the given `charset`, the [fallback] encoding will be
 /// returned as long as it is not null. If [fallback] is null, then a
 /// [FormatException] will be thrown.
-Encoding parseEncodingFromContentTypeOrFail(MediaType? contentType,
-    {Encoding? fallback}) {
-  final encoding =
-      parseEncodingFromContentType(contentType, fallback: fallback);
+Encoding parseEncodingFromContentTypeOrFail(
+  MediaType? contentType, {
+  Encoding? fallback,
+}) {
+  final encoding = parseEncodingFromContentType(
+    contentType,
+    fallback: fallback,
+  );
   if (encoding != null) return encoding;
-  final charset =
-      contentType != null ? contentType.parameters['charset'] : null;
+  final charset = contentType != null
+      ? contentType.parameters['charset']
+      : null;
   throw FormatException('Unsupported charset: $charset');
 }
 
@@ -223,8 +245,10 @@ Encoding parseEncodingFromContentTypeOrFail(MediaType? contentType,
 /// or if the `charset` parameter is not specified, or if a corresponding
 /// [Encoding] cannot be found for the parsed `charset`, the [fallback] encoding
 /// will be returned.
-Encoding? parseEncodingFromHeaders(Map<String, String> headers,
-    {Encoding? fallback}) {
+Encoding? parseEncodingFromHeaders(
+  Map<String, String> headers, {
+  Encoding? fallback,
+}) {
   final contentType = parseContentTypeFromHeaders(headers);
   return parseEncodingFromContentType(contentType, fallback: fallback);
 }
@@ -281,13 +305,16 @@ class ByteStreamProgressListener {
 
   Stream<List<int>> _listenTo(Stream<List<int>> byteStream, {int? total}) {
     int loaded = 0;
-    final progressListener = StreamTransformer<List<int>, List<int>>(
-        (Stream<List<int>> input, bool cancelOnError) {
+    final progressListener = StreamTransformer<List<int>, List<int>>((
+      Stream<List<int>> input,
+      bool cancelOnError,
+    ) {
       late StreamController<List<int>> controller;
       late StreamSubscription<List<int>> subscription;
 
-      controller = StreamController<List<int>>(onListen: () {
-        subscription = input.listen(
+      controller = StreamController<List<int>>(
+        onListen: () {
+          subscription = input.listen(
             (bytes) {
               controller.add(bytes);
               try {
@@ -304,14 +331,19 @@ class ByteStreamProgressListener {
               controller.close();
               _progressController.close();
             },
-            cancelOnError: cancelOnError);
-      }, onPause: () {
-        subscription.pause();
-      }, onResume: () {
-        subscription.resume();
-      }, onCancel: () {
-        subscription.cancel();
-      });
+            cancelOnError: cancelOnError,
+          );
+        },
+        onPause: () {
+          subscription.pause();
+        },
+        onResume: () {
+          subscription.resume();
+        },
+        onCancel: () {
+          subscription.cancel();
+        },
+      );
 
       return controller.stream.listen(null);
     });

@@ -21,7 +21,6 @@ const _protocolsToTest = [
   'websocket', // All modern browsers (websocket=yes)
   'xhr-streaming', // All modern browsers (websocket=no, streaming=yes)
   'xhr-polling', // All modern browsers (streaming=no)
-
   // These cannot currently be run in our CI.
   // 'iframe-htmlfile', // IE 8,9 (cookies=yes, streaming=yes)
   // 'iframe-xhr-polling', // IE 8,9 (cookies=yes, streaming=no)

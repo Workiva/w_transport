@@ -19,23 +19,30 @@ class IntegrationPaths {
 
   // HTTP
 
-  static final Uri customEndpointUri =
-      hostUri.replace(path: '/test/http/custom');
-  static final Pattern customEndpointUriPattern =
-      RegExp(customEndpointUri.toString().replaceAll('/', '\/') + r'(\?.*)');
-  static final Uri downloadEndpointUri =
-      hostUri.replace(path: '/test/http/download');
+  static final Uri customEndpointUri = hostUri.replace(
+    path: '/test/http/custom',
+  );
+  static final Pattern customEndpointUriPattern = RegExp(
+    customEndpointUri.toString().replaceAll('/', '\/') + r'(\?.*)',
+  );
+  static final Uri downloadEndpointUri = hostUri.replace(
+    path: '/test/http/download',
+  );
   static final Uri echoEndpointUri = hostUri.replace(path: '/test/http/echo');
   static final Uri errorEndpointUri = hostUri.replace(path: '/test/http/error');
-  static final Uri fourOhFourEndpointUri =
-      hostUri.replace(path: '/test/http/404');
+  static final Uri fourOhFourEndpointUri = hostUri.replace(
+    path: '/test/http/404',
+  );
   static final Uri pingEndpointUri = hostUri.replace(path: '/test/http/ping');
-  static final Uri reflectEndpointUri =
-      hostUri.replace(path: '/test/http/reflect');
-  static final Uri timeoutEndpointUri =
-      hostUri.replace(path: '/test/http/timeout');
-  static final Uri uploadEndpointUri =
-      hostUri.replace(path: '/test/http/upload');
+  static final Uri reflectEndpointUri = hostUri.replace(
+    path: '/test/http/reflect',
+  );
+  static final Uri timeoutEndpointUri = hostUri.replace(
+    path: '/test/http/timeout',
+  );
+  static final Uri uploadEndpointUri = hostUri.replace(
+    path: '/test/http/upload',
+  );
 
   // WebSocket
 

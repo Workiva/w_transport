@@ -31,14 +31,13 @@ WebSocketConnectEvent newWebSocketConnectEvent({
   String? debugUrl,
   String? sockJsSelectedProtocol,
   List<String>? sockJsProtocolsWhitelist,
-}) =>
-    WebSocketConnectEvent._(
-      url: url,
-      wasSuccessful: wasSuccessful,
-      debugUrl: debugUrl,
-      sockJsProtocolsWhitelist: sockJsProtocolsWhitelist,
-      sockJsSelectedProtocol: sockJsSelectedProtocol,
-    );
+}) => WebSocketConnectEvent._(
+  url: url,
+  wasSuccessful: wasSuccessful,
+  debugUrl: debugUrl,
+  sockJsProtocolsWhitelist: sockJsProtocolsWhitelist,
+  sockJsSelectedProtocol: sockJsSelectedProtocol,
+);
 
 class GlobalWebSocketMonitor {
   StreamController<WebSocketConnectEvent> _didAttemptToConnect =

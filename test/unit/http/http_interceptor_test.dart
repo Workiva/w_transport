@@ -40,8 +40,10 @@ void main() {
 
       test('default implementations should not modify the payloads', () async {
         final req = transport.Request()..uri = Uri.parse('/test');
-        final body =
-            transport.HttpBody.fromString(MediaType('text', 'plain'), 'body');
+        final body = transport.HttpBody.fromString(
+          MediaType('text', 'plain'),
+          'body',
+        );
         final finalizedReq = FinalizedRequest('GET', req.uri, {}, body, false);
         final resp = MockResponse.ok();
         final reqPayload = transport.RequestPayload(transport.Request());
@@ -49,13 +51,16 @@ void main() {
 
         final interceptor = transport.HttpInterceptor();
         expect(
-            identical(
-                reqPayload, await interceptor.interceptRequest(reqPayload)),
-            isTrue);
+          identical(reqPayload, await interceptor.interceptRequest(reqPayload)),
+          isTrue,
+        );
         expect(
-            identical(
-                respPayload, await interceptor.interceptResponse(respPayload)),
-            isTrue);
+          identical(
+            respPayload,
+            await interceptor.interceptResponse(respPayload),
+          ),
+          isTrue,
+        );
       });
     });
 

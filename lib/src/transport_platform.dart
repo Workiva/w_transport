@@ -46,8 +46,11 @@ abstract class TransportPlatform {
   StreamedRequest newStreamedRequest();
 
   /// Constructs a new [WebSocket] instance.
-  Future<WebSocket> newWebSocket(Uri uri,
-      {Map<String, dynamic>? headers, Iterable<String>? protocols});
+  Future<WebSocket> newWebSocket(
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  });
 }
 
 class MockAwareTransportPlatform {
@@ -57,8 +60,8 @@ class MockAwareTransportPlatform {
 
   /// Construct a new [MockBinaryRequest] instance that implements [BinaryRequest].
   static BinaryRequest newBinaryRequest(
-          TransportPlatform? realTransportPlatform) =>
-      MockBinaryRequest(realTransportPlatform);
+    TransportPlatform? realTransportPlatform,
+  ) => MockBinaryRequest(realTransportPlatform);
 
   // ignore: deprecated_member_use_from_same_package
   /// Construct a new [MockFormRequest] instance that implements
@@ -78,7 +81,8 @@ class MockAwareTransportPlatform {
   /// Construct a new [MockMultipartRequest] instance that implements
   /// [MultipartRequest].
   static MultipartRequest newMultipartRequest(
-          TransportPlatform? realTransportPlatform) =>
+    TransportPlatform? realTransportPlatform,
+  ) =>
       // ignore: deprecated_member_use_from_same_package
       MockMultipartRequest(realTransportPlatform);
 
@@ -93,22 +97,29 @@ class MockAwareTransportPlatform {
   /// Construct a new [MockStreamedRequest] instance that implements
   /// [StreamedRequest].
   static StreamedRequest newStreamedRequest(
-          TransportPlatform? realTransportPlatform) =>
+    TransportPlatform? realTransportPlatform,
+  ) =>
       // ignore: deprecated_member_use_from_same_package
       MockStreamedRequest(realTransportPlatform);
 
   /// Construct a new [MockWebSocket] instance that implements [WebSocket].
   static Future<WebSocket> newWebSocket(
-      TransportPlatform? realTransportPlatform, Uri uri,
-      {Map<String, dynamic>? headers, Iterable<String>? protocols}) {
+    TransportPlatform? realTransportPlatform,
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) {
     if (MockTransportsInternal.isInstalled &&
         MockWebSocketInternal.hasHandlerForWebSocket(uri)) {
       // ignore: deprecated_member_use_from_same_package
       return MockWSocket.connect(uri, headers: headers, protocols: protocols);
     } else if (MockTransportsInternal.fallThrough &&
         realTransportPlatform != null) {
-      return realTransportPlatform.newWebSocket(uri,
-          headers: headers, protocols: protocols);
+      return realTransportPlatform.newWebSocket(
+        uri,
+        headers: headers,
+        protocols: protocols,
+      );
     } else {
       throw TransportPlatformMissing.webSocketFailed(uri);
     }
@@ -116,7 +127,8 @@ class MockAwareTransportPlatform {
 }
 
 class TransportPlatformMissing extends StateError {
-  static const String _platformHelp = '  Ensure that you are configuring the '
+  static const String _platformHelp =
+      '  Ensure that you are configuring the '
       'transport platform before sending requests.\n\n'
       '  Two transport platforms are provided for you\n'
       '    Browser:\n'
@@ -127,13 +139,13 @@ class TransportPlatformMissing extends StateError {
       'vmTransportPlatform;';
 
   TransportPlatformMissing.httpClientFailed()
-      : super(_buildExceptionMessageForHttpClient());
+    : super(_buildExceptionMessageForHttpClient());
 
   TransportPlatformMissing.httpRequestFailed(String type)
-      : super(_buildExceptionMessageForHttpRequest(type));
+    : super(_buildExceptionMessageForHttpRequest(type));
 
   TransportPlatformMissing.webSocketFailed(Uri uri)
-      : super(_buildExceptionMessageForWebSocket(uri));
+    : super(_buildExceptionMessageForWebSocket(uri));
 
   static String _buildExceptionMessageForHttpClient() =>
       'w_transport: Cannot construct an HTTP Client - Missing Transport '

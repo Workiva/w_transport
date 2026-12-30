@@ -84,8 +84,9 @@ abstract class CommonHttpClient implements HttpClient {
     _isClosed = true;
     closeClient();
     for (final request in _requests) {
-      request.abort(Exception(
-          'HTTP client was closed before this request could complete.'));
+      request.abort(
+        Exception('HTTP client was closed before this request could complete.'),
+      );
     }
   }
 
@@ -134,6 +135,7 @@ abstract class CommonHttpClient implements HttpClient {
   void verifyNotClosed() {
     if (isClosed)
       throw StateError(
-          'HTTP Client has been closed, can\'t create a new request.');
+        'HTTP Client has been closed, can\'t create a new request.',
+      );
   }
 }

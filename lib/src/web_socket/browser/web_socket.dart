@@ -29,7 +29,7 @@ class BrowserWebSocket extends CommonWebSocket implements WebSocket {
   html.WebSocket _webSocket;
 
   BrowserWebSocket._(this._webSocket, Future<html.CloseEvent> webSocketClosed)
-      : super() {
+    : super() {
     webSocketSubscription = _webSocket.onMessage.listen((messageEvent) {
       onIncomingData(messageEvent.data);
     });
@@ -40,8 +40,11 @@ class BrowserWebSocket extends CommonWebSocket implements WebSocket {
     });
   }
 
-  static Future<WebSocket> connect(Uri uri,
-      {Map<String, dynamic>? headers, Iterable<String>? protocols}) async {
+  static Future<WebSocket> connect(
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) async {
     // Establish a Web Socket connection.
     final webSocket = html.WebSocket(uri.toString(), protocols);
 
@@ -57,15 +60,18 @@ class BrowserWebSocket extends CommonWebSocket implements WebSocket {
     webSocket.onOpen.first.then((_) {
       connected.complete();
       emitWebSocketConnectEvent(
-          newWebSocketConnectEvent(url: uri.toString(), wasSuccessful: true));
+        newWebSocketConnectEvent(url: uri.toString(), wasSuccessful: true),
+      );
     });
     // ignore: unawaited_futures
     closedFuture.then((_) {
       if (!connected.isCompleted) {
-        connected
-            .completeError(WebSocketException('Could not connect to $uri'));
-        emitWebSocketConnectEvent(newWebSocketConnectEvent(
-            url: uri.toString(), wasSuccessful: false));
+        connected.completeError(
+          WebSocketException('Could not connect to $uri'),
+        );
+        emitWebSocketConnectEvent(
+          newWebSocketConnectEvent(url: uri.toString(), wasSuccessful: false),
+        );
       }
     });
 
@@ -122,7 +128,8 @@ class BrowserWebSocket extends CommonWebSocket implements WebSocket {
         data is! String &&
         data is! TypedData) {
       throw ArgumentError(
-          'WSocket data type must be a String, Blob, ByteBuffer, or an instance of TypedData.');
+        'WSocket data type must be a String, Blob, ByteBuffer, or an instance of TypedData.',
+      );
     }
   }
 }

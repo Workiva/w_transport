@@ -13,35 +13,46 @@
 // limitations under the License.
 
 import 'dart:convert';
+
 import 'package:http_parser/http_parser.dart';
 import 'package:test/test.dart';
 import 'package:w_transport/w_transport.dart' as transport;
 
 import '../../integration_paths.dart';
 
-void runPlainTextRequestSuite(
-    [transport.TransportPlatform? transportPlatform]) {
+void runPlainTextRequestSuite([
+  transport.TransportPlatform? transportPlatform,
+]) {
   group('Request', () {
     test('contentLength should be set automatically', () async {
-      final emptyRequest =
-          transport.Request(transportPlatform: transportPlatform);
-      final response =
-          await emptyRequest.post(uri: IntegrationPaths.reflectEndpointUri);
-      final contentLength =
-          int.parse(response.body.asJson()['headers']['content-length']);
-      expect(contentLength, equals(0),
-          reason: 'Empty plain-text request\'s content-length should be 0.');
+      final emptyRequest = transport.Request(
+        transportPlatform: transportPlatform,
+      );
+      final response = await emptyRequest.post(
+        uri: IntegrationPaths.reflectEndpointUri,
+      );
+      final contentLength = int.parse(
+        response.body.asJson()['headers']['content-length'],
+      );
+      expect(
+        contentLength,
+        equals(0),
+        reason: 'Empty plain-text request\'s content-length should be 0.',
+      );
 
       final nonEmptyRequest =
           transport.Request(transportPlatform: transportPlatform)
             ..uri = IntegrationPaths.reflectEndpointUri
             ..body = 'data';
       final response2 = await nonEmptyRequest.post();
-      final contentLength2 =
-          int.parse(response2.body.asJson()['headers']['content-length']);
-      expect(contentLength2, greaterThan(0),
-          reason:
-              'Non-empty plain-text request\'s content-length should be greater than 0.');
+      final contentLength2 = int.parse(
+        response2.body.asJson()['headers']['content-length'],
+      );
+      expect(
+        contentLength2,
+        greaterThan(0),
+        reason: 'Non-empty plain-text request\'s content-length should be greater than 0.',
+      );
     });
 
     test('content-type should be set automatically', () async {
@@ -49,8 +60,9 @@ void runPlainTextRequestSuite(
         ..uri = IntegrationPaths.reflectEndpointUri
         ..body = 'data';
       final response = await request.post();
-      final contentType =
-          MediaType.parse(response.body.asJson()['headers']['content-type']);
+      final contentType = MediaType.parse(
+        response.body.asJson()['headers']['content-type'],
+      );
       expect(contentType.mimeType, equals('text/plain'));
     });
 
@@ -61,8 +73,9 @@ void runPlainTextRequestSuite(
         ..body = 'data'
         ..contentType = contentType;
       final response = await request.post();
-      final reflectedContentType =
-          MediaType.parse(response.body.asJson()['headers']['content-type']);
+      final reflectedContentType = MediaType.parse(
+        response.body.asJson()['headers']['content-type'],
+      );
       expect(reflectedContentType.mimeType, equals(contentType.mimeType));
     });
 

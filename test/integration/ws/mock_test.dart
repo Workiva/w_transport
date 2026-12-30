@@ -77,26 +77,37 @@ void main() {
         });
       });
 
-      MockTransports.webSocket
-          .when(IntegrationPaths.fourOhFourUri, reject: true);
+      MockTransports.webSocket.when(
+        IntegrationPaths.fourOhFourUri,
+        reject: true,
+      );
 
-      MockTransports.webSocket.when(IntegrationPaths.closeUri,
-          handler: (Uri uri,
-                  {Iterable<String>? protocols,
-                  Map<String, dynamic>? headers}) async =>
-              mockCloseWebSocketServer);
+      MockTransports.webSocket.when(
+        IntegrationPaths.closeUri,
+        handler: (
+          Uri uri, {
+          Iterable<String>? protocols,
+          Map<String, dynamic>? headers,
+        }) async => mockCloseWebSocketServer,
+      );
 
-      MockTransports.webSocket.when(IntegrationPaths.echoUri,
-          handler: (Uri uri,
-                  {Iterable<String>? protocols,
-                  Map<String, dynamic>? headers}) async =>
-              mockEchoWebSocketServer);
+      MockTransports.webSocket.when(
+        IntegrationPaths.echoUri,
+        handler: (
+          Uri uri, {
+          Iterable<String>? protocols,
+          Map<String, dynamic>? headers,
+        }) async => mockEchoWebSocketServer,
+      );
 
-      MockTransports.webSocket.when(IntegrationPaths.pingUri,
-          handler: (Uri uri,
-                  {Iterable<String>? protocols,
-                  Map<String, dynamic>? headers}) async =>
-              mockPingWebSocketServer);
+      MockTransports.webSocket.when(
+        IntegrationPaths.pingUri,
+        handler: (
+          Uri uri, {
+          Iterable<String>? protocols,
+          Map<String, dynamic>? headers,
+        }) async => mockPingWebSocketServer,
+      );
     });
 
     tearDown(() async {
@@ -116,65 +127,86 @@ void main() {
     setUp(() {
       MockTransports.install();
 
-      MockTransports.webSocket
-          .when(IntegrationPaths.fourOhFourUri, reject: true);
+      MockTransports.webSocket.when(
+        IntegrationPaths.fourOhFourUri,
+        reject: true,
+      );
 
-      MockTransports.webSocket.when(IntegrationPaths.closeUri, handler:
-          (Uri uri,
-              {Iterable<String>? protocols,
-              Map<String, dynamic>? headers}) async {
-        // ignore: deprecated_member_use_from_same_package
-        final webSocket = MockWSocket();
+      MockTransports.webSocket.when(
+        IntegrationPaths.closeUri,
+        handler:
+            (
+              Uri uri, {
+              Iterable<String>? protocols,
+              Map<String, dynamic>? headers,
+            }) async {
+              // ignore: deprecated_member_use_from_same_package
+              final webSocket = MockWSocket();
 
-        // ignore: deprecated_member_use_from_same_package
-        webSocket.onOutgoing((data) {
-          if (data.startsWith('close')) {
-            final parts = data.split(':');
-            int? closeCode;
-            String? closeReason;
-            if (parts.length >= 2) {
-              closeCode = int.parse(parts[1]);
-            }
-            if (parts.length >= 3) {
-              closeReason = parts[2];
-            }
-            webSocket.close(closeCode, closeReason);
-          }
-        });
+              // ignore: deprecated_member_use_from_same_package
+              webSocket.onOutgoing((data) {
+                if (data.startsWith('close')) {
+                  final parts = data.split(':');
+                  int? closeCode;
+                  String? closeReason;
+                  if (parts.length >= 2) {
+                    closeCode = int.parse(parts[1]);
+                  }
+                  if (parts.length >= 3) {
+                    closeReason = parts[2];
+                  }
+                  webSocket.close(closeCode, closeReason);
+                }
+              });
 
-        return webSocket;
-      });
+              return webSocket;
+            },
+      );
 
-      MockTransports.webSocket.when(IntegrationPaths.echoUri, handler: (Uri uri,
-          {Iterable<String>? protocols, Map<String, dynamic>? headers}) async {
-        // ignore: deprecated_member_use_from_same_package
-        final webSocket = MockWSocket();
-        // ignore: deprecated_member_use_from_same_package
-        webSocket.onOutgoing(webSocket.addIncoming);
-        return webSocket;
-      });
+      MockTransports.webSocket.when(
+        IntegrationPaths.echoUri,
+        handler:
+            (
+              Uri uri, {
+              Iterable<String>? protocols,
+              Map<String, dynamic>? headers,
+            }) async {
+              // ignore: deprecated_member_use_from_same_package
+              final webSocket = MockWSocket();
+              // ignore: deprecated_member_use_from_same_package
+              webSocket.onOutgoing(webSocket.addIncoming);
+              return webSocket;
+            },
+      );
 
-      MockTransports.webSocket.when(IntegrationPaths.pingUri, handler: (Uri uri,
-          {Iterable<String>? protocols, Map<String, dynamic>? headers}) async {
-        // ignore: deprecated_member_use_from_same_package
-        final webSocket = MockWSocket();
+      MockTransports.webSocket.when(
+        IntegrationPaths.pingUri,
+        handler:
+            (
+              Uri uri, {
+              Iterable<String>? protocols,
+              Map<String, dynamic>? headers,
+            }) async {
+              // ignore: deprecated_member_use_from_same_package
+              final webSocket = MockWSocket();
 
-        // ignore: deprecated_member_use_from_same_package
-        webSocket.onOutgoing((data) async {
-          data = data.replaceAll('ping', '');
-          int numPongs = 1;
-          try {
-            numPongs = int.parse(data);
-          } catch (_) {}
-          for (int i = 0; i < numPongs; i++) {
-            await Future.delayed(Duration(milliseconds: 5));
-            // ignore: deprecated_member_use_from_same_package
-            webSocket.addIncoming('pong');
-          }
-        });
+              // ignore: deprecated_member_use_from_same_package
+              webSocket.onOutgoing((data) async {
+                data = data.replaceAll('ping', '');
+                int numPongs = 1;
+                try {
+                  numPongs = int.parse(data);
+                } catch (_) {}
+                for (int i = 0; i < numPongs; i++) {
+                  await Future.delayed(Duration(milliseconds: 5));
+                  // ignore: deprecated_member_use_from_same_package
+                  webSocket.addIncoming('pong');
+                }
+              });
 
-        return webSocket;
-      });
+              return webSocket;
+            },
+      );
     });
 
     tearDown(() async {

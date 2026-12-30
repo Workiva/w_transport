@@ -25,10 +25,10 @@ import 'package:w_transport/src/transport_platform.dart';
 
 abstract class CommonPlainTextRequest extends CommonRequest implements Request {
   CommonPlainTextRequest(TransportPlatform? transportPlatform)
-      : super(transportPlatform);
+    : super(transportPlatform);
   // ignore: deprecated_member_use_from_same_package
   CommonPlainTextRequest.fromClient(Client wTransportClient, client)
-      : super.fromClient(wTransportClient, client);
+    : super.fromClient(wTransportClient, client);
 
   String? _body;
 
@@ -94,7 +94,8 @@ abstract class CommonPlainTextRequest extends CommonRequest implements Request {
         bodyBytes = body;
       } else {
         throw ArgumentError(
-            'Plain-text request body must be either a String or List<int>.');
+          'Plain-text request body must be either a String or List<int>.',
+        );
       }
     }
 

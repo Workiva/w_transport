@@ -65,12 +65,15 @@ class HttpBody extends BaseHttpBody {
   ///
   /// If an encoding cannot be parsed from the content-type header (via the
   /// `charset` param), then [fallbackEncoding] will be used (utf-8 by default).
-  HttpBody.fromBytes(this.contentType, List<int>? bytes,
-      {Encoding? encoding, Encoding? fallbackEncoding})
-      : _encoding =
-            encoding ?? http_utils.parseEncodingFromContentType(contentType),
-        _fallbackEncoding = fallbackEncoding ?? utf8,
-        _bytes = bytes is Uint8List ? bytes : Uint8List.fromList(bytes ?? []);
+  HttpBody.fromBytes(
+    this.contentType,
+    List<int>? bytes, {
+    Encoding? encoding,
+    Encoding? fallbackEncoding,
+  }) : _encoding =
+           encoding ?? http_utils.parseEncodingFromContentType(contentType),
+       _fallbackEncoding = fallbackEncoding ?? utf8,
+       _bytes = bytes is Uint8List ? bytes : Uint8List.fromList(bytes ?? []);
 
   /// Construct the body to an HTTP request or an HTTP response from text.
   ///
@@ -86,12 +89,15 @@ class HttpBody extends BaseHttpBody {
   ///
   /// If an encoding cannot be parsed from the content-type header (via the
   /// `charset` param), then [fallbackEncoding] will be used (utf-8 by default).
-  HttpBody.fromString(this.contentType, String? body,
-      {Encoding? encoding, Encoding? fallbackEncoding})
-      : _encoding =
-            encoding ?? http_utils.parseEncodingFromContentType(contentType),
-        _fallbackEncoding = fallbackEncoding ?? utf8,
-        _body = body ?? '';
+  HttpBody.fromString(
+    this.contentType,
+    String? body, {
+    Encoding? encoding,
+    Encoding? fallbackEncoding,
+  }) : _encoding =
+           encoding ?? http_utils.parseEncodingFromContentType(contentType),
+       _fallbackEncoding = fallbackEncoding ?? utf8,
+       _body = body ?? '';
 
   /// The size of this request/response body in bytes.
   @override
@@ -160,8 +166,12 @@ class StreamedHttpBody extends BaseHttpBody {
 
   final Encoding _fallbackEncoding;
 
-  StreamedHttpBody._(this.contentType, this.byteStream, this.contentLength,
-      this._fallbackEncoding) {
+  StreamedHttpBody._(
+    this.contentType,
+    this.byteStream,
+    this.contentLength,
+    this._fallbackEncoding,
+  ) {
     _encoding = http_utils.parseEncodingFromContentType(contentType);
   }
 
@@ -169,12 +179,19 @@ class StreamedHttpBody extends BaseHttpBody {
   /// of chunks of bytes. The given [byteStream] should be a single-
   /// subscription stream.
   factory StreamedHttpBody.fromByteStream(
-      MediaType? contentType, Stream<List<int>> byteStream,
-      {int? contentLength, Encoding? fallbackEncoding}) {
+    MediaType? contentType,
+    Stream<List<int>> byteStream, {
+    int? contentLength,
+    Encoding? fallbackEncoding,
+  }) {
     final nonNullFallbackEncoding =
         fallbackEncoding ?? utf8; // Use UTF-8 as the default fallback encoding.
     return StreamedHttpBody._(
-        contentType, byteStream, contentLength, nonNullFallbackEncoding);
+      contentType,
+      byteStream,
+      contentLength,
+      nonNullFallbackEncoding,
+    );
   }
 
   /// Encoding used to encode/decode this request/response body. Encoding is

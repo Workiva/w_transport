@@ -26,8 +26,10 @@ void main() {
 
   group(naming.toString(), () {
     test('WebSocketException should support toString()', () {
-      expect(WebSocketException('test').toString(),
-          contains('WebSocketException:'));
+      expect(
+        WebSocketException('test').toString(),
+        contains('WebSocketException:'),
+      );
     });
   });
 }

@@ -34,9 +34,9 @@ void main() {
     runStreamedRequestSuite(browserTransportPlatform);
 
     test('underlying HttpRequest configuration', () async {
-      final request =
-          transport.StreamedRequest(transportPlatform: browserTransportPlatform)
-            ..uri = IntegrationPaths.reflectEndpointUri;
+      final request = transport.StreamedRequest(
+        transportPlatform: browserTransportPlatform,
+      )..uri = IntegrationPaths.reflectEndpointUri;
       request.configure((request) async {
         HttpRequest xhr = request as HttpRequest;
         xhr.setRequestHeader('x-configured', 'true');
@@ -47,10 +47,12 @@ void main() {
 
     group('withCredentials', () {
       test('set to true (StreamedRequest)', () async {
-        final request = transport.StreamedRequest(
-            transportPlatform: browserTransportPlatform)
-          ..uri = IntegrationPaths.pingEndpointUri
-          ..withCredentials = true;
+        final request =
+            transport.StreamedRequest(
+                transportPlatform: browserTransportPlatform,
+              )
+              ..uri = IntegrationPaths.pingEndpointUri
+              ..withCredentials = true;
         request.configure((request) async {
           HttpRequest xhr = request as HttpRequest;
           expect(xhr.withCredentials, isTrue);
@@ -59,10 +61,12 @@ void main() {
       });
 
       test('set to false (StreamedRequest)', () async {
-        final request = transport.StreamedRequest(
-            transportPlatform: browserTransportPlatform)
-          ..uri = IntegrationPaths.pingEndpointUri
-          ..withCredentials = false;
+        final request =
+            transport.StreamedRequest(
+                transportPlatform: browserTransportPlatform,
+              )
+              ..uri = IntegrationPaths.pingEndpointUri
+              ..withCredentials = false;
         request.configure((request) async {
           HttpRequest xhr = request as HttpRequest;
           expect(xhr.withCredentials, isFalse);

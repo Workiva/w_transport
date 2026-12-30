@@ -13,9 +13,12 @@ void main() {
   group(sockjsNaming, () {
     test('throws if sockjs.js is missing', () {
       expect(
-          WebSocket.connect(Uri.parse('ws://foo'),
-              transportPlatform: browserTransportPlatformWithSockJS),
-          throwsA(isA<MissingSockJSException>()));
+        WebSocket.connect(
+          Uri.parse('ws://foo'),
+          transportPlatform: browserTransportPlatformWithSockJS,
+        ),
+        throwsA(isA<MissingSockJSException>()),
+      );
     });
   });
 }

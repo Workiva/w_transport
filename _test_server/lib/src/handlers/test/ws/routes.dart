@@ -20,7 +20,7 @@ import 'ping_handler.dart';
 
 String pathPrefix = '/test/ws';
 Map<String, Handler> getTestWebSocketIntegrationRoutes(Logger logger) => {
-      '$pathPrefix/close': CloseHandler(logger),
-      '$pathPrefix/echo': EchoHandler(logger),
-      '$pathPrefix/ping': PingHandler(logger)
-    };
+  '$pathPrefix/close': CloseHandler(logger),
+  '$pathPrefix/echo': EchoHandler(logger),
+  '$pathPrefix/ping': PingHandler(logger),
+};

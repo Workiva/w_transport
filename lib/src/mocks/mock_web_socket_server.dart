@@ -22,10 +22,13 @@ class MockWebSocketConnection {
   // ignore: deprecated_member_use_from_same_package
   final MockWSocket _connectedClient;
 
-  MockWebSocketConnection._(this._connectedClient, this.uri,
-      {Map<String, dynamic>? headers, Iterable<String>? protocols})
-      : headers = Map.unmodifiable(headers ?? {}),
-        protocols = List.unmodifiable(protocols ?? <String>[]);
+  MockWebSocketConnection._(
+    this._connectedClient,
+    this.uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) : headers = Map.unmodifiable(headers ?? {}),
+       protocols = List.unmodifiable(protocols ?? <String>[]);
 
   int? get closeCode => _connectedClient.closeCode;
 
@@ -64,15 +67,27 @@ class MockWebSocketServer {
   }
 
   // ignore: deprecated_member_use_from_same_package
-  void _connectClient(MockWSocket client, Uri uri,
-      {Map<String, dynamic>? headers, Iterable<String>? protocols}) {
+  void _connectClient(
+    MockWSocket client,
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) {
     _connectedClients.add(client);
-    client.done.then((_) {
-      _connectedClients.remove(client);
-    }).catchError((_) {
-      _connectedClients.remove(client);
-    });
-    _onClientConnected.add(MockWebSocketConnection._(client, uri,
-        headers: headers, protocols: protocols));
+    client.done
+        .then((_) {
+          _connectedClients.remove(client);
+        })
+        .catchError((_) {
+          _connectedClients.remove(client);
+        });
+    _onClientConnected.add(
+      MockWebSocketConnection._(
+        client,
+        uri,
+        headers: headers,
+        protocols: protocols,
+      ),
+    );
   }
 }

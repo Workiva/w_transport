@@ -50,8 +50,9 @@ class _$GlobalExampleMenuState extends UiState {
 }
 
 @Component2()
-class GlobalExampleMenuComponent extends UiStatefulComponent2<
-    GlobalExampleMenuProps, GlobalExampleMenuState> {
+class GlobalExampleMenuComponent
+    extends
+        UiStatefulComponent2<GlobalExampleMenuProps, GlobalExampleMenuState> {
   Timer serverPolling;
 
   @override
@@ -68,8 +69,9 @@ class GlobalExampleMenuComponent extends UiStatefulComponent2<
 
     if (props.includeServerStatus) {
       _pingServer().then(_updateOnlineStatus);
-      serverPolling =
-          Timer.periodic(const Duration(seconds: 4), (Timer timer) async {
+      serverPolling = Timer.periodic(const Duration(seconds: 4), (
+        Timer timer,
+      ) async {
         final isOnline = await _pingServer();
 
         _updateOnlineStatus(isOnline);
@@ -100,30 +102,25 @@ class GlobalExampleMenuComponent extends UiStatefulComponent2<
     var statusDesc = state.serverOnline ? 'online' : 'offline';
 
     return (Dom.div()..className = classes.toClassName())(
-      (Dom.div()..className = 'server-status-light')(
-        '\u2022',
-      ),
-      (Dom.div()..className = 'server-status-desc')(
-        'Server $statusDesc',
-      ),
+      (Dom.div()..className = 'server-status-light')('\u2022'),
+      (Dom.div()..className = 'server-status-desc')('Server $statusDesc'),
     );
   }
 
   ReactElement _renderNav() {
     if (!props.nav) return null;
 
-    return (Dom.a()..href = '/')(
-      '\u2190 All Examples',
-    );
+    return (Dom.a()..href = '/')('\u2190 All Examples');
   }
 
   ReactElement _renderServerTip() {
     if (!props.includeServerStatus || state.serverOnline) return null;
 
     return (Dom.div()..className = 'server-status-tip muted')(
-        Dom.span()('Run '),
-        Dom.code()('pub run dart_dev examples'),
-        Dom.span()(' to serve examples with the server.'));
+      Dom.span()('Run '),
+      Dom.code()('pub run dart_dev examples'),
+      Dom.span()(' to serve examples with the server.'),
+    );
   }
 
   @override

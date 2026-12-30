@@ -61,8 +61,9 @@ abstract mixin class VMRequestMixin implements BaseRequest, CommonRequest {
 
   @override
   Future<BaseResponse> sendRequestAndFetchResponse(
-      FinalizedRequest finalizedRequest,
-      {bool streamResponse = false}) async {
+    FinalizedRequest finalizedRequest, {
+    bool streamResponse = false,
+  }) async {
     final request = _request!;
     finalizedRequest.headers.forEach(request.headers.set);
 
@@ -85,8 +86,9 @@ abstract mixin class VMRequestMixin implements BaseRequest, CommonRequest {
       // Use a byte stream progress listener to transform the request body such
       // that it produces a stream of progress events.
       final progressListener = http_utils.ByteStreamProgressListener(
-          body.byteStream,
-          total: finalizedRequest.body.contentLength);
+        body.byteStream,
+        total: finalizedRequest.body.contentLength,
+      );
 
       // Add the now-transformed request body stream.
       await request.addStream(progressListener.byteStream);
@@ -104,8 +106,10 @@ abstract mixin class VMRequestMixin implements BaseRequest, CommonRequest {
       if (request.contentLength == 0) {
         progress = RequestProgress(0, 0);
       } else {
-        progress =
-            RequestProgress(request.contentLength, _request!.contentLength);
+        progress = RequestProgress(
+          request.contentLength,
+          _request!.contentLength,
+        );
       }
       uploadProgressController.add(progress);
     }
@@ -115,8 +119,10 @@ abstract mixin class VMRequestMixin implements BaseRequest, CommonRequest {
 
     // Use a byte stream progress listener to transform the response stream such
     // that it produces a stream of progress events.
-    final progressListener = http_utils.ByteStreamProgressListener(response,
-        total: response.contentLength);
+    final progressListener = http_utils.ByteStreamProgressListener(
+      response,
+      total: response.contentLength,
+    );
 
     // Response body now resides in this transformed byte stream.
     final byteStream = progressListener.byteStream;
@@ -130,14 +136,19 @@ abstract mixin class VMRequestMixin implements BaseRequest, CommonRequest {
     // By default, responses in the VM are streamed. If this is the desired
     // format, simply return it.
     final streamedResponse = StreamedResponse.fromByteStream(
-        response.statusCode,
-        response.reasonPhrase,
-        responseHeaders,
-        byteStream);
+      response.statusCode,
+      response.reasonPhrase,
+      responseHeaders,
+      byteStream,
+    );
     if (streamResponse) return streamedResponse;
 
     // Otherwise, the byte stream needs to be reduced to a single list of bytes.
-    return Response.fromBytes(response.statusCode, response.reasonPhrase,
-        responseHeaders, await streamedResponse.body.toBytes());
+    return Response.fromBytes(
+      response.statusCode,
+      response.reasonPhrase,
+      responseHeaders,
+      await streamedResponse.body.toBytes(),
+    );
   }
 }

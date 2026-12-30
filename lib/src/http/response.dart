@@ -34,11 +34,14 @@ abstract class BaseResponse {
   Map<String, String> _headers;
 
   BaseResponse(this.status, this.statusText, Map<String, String> headers)
-      : _headers = Map<String, String>.unmodifiable(
-            CaseInsensitiveMap<String>.from(headers)),
-        _encoding =
-            http_utils.parseEncodingFromHeaders(headers, fallback: latin1),
-        _contentType = http_utils.parseContentTypeFromHeaders(headers);
+    : _headers = Map<String, String>.unmodifiable(
+        CaseInsensitiveMap<String>.from(headers),
+      ),
+      _encoding = http_utils.parseEncodingFromHeaders(
+        headers,
+        fallback: latin1,
+      ),
+      _contentType = http_utils.parseContentTypeFromHeaders(headers);
 
   /// Gets and sets the content-length of the request, in bytes. If the size of
   /// the request is not known in advance, set this to null.
@@ -77,21 +80,33 @@ class Response extends BaseResponse {
   late HttpBody _body;
 
   Response._(
-      int status, String statusText, Map<String, String> headers, HttpBody body)
-      : _body = body,
-        super(status, statusText, headers);
+    int status,
+    String statusText,
+    Map<String, String> headers,
+    HttpBody body,
+  ) : _body = body,
+      super(status, statusText, headers);
 
-  Response.fromBytes(int status, String statusText, Map<String, String> headers,
-      List<int> bytes)
-      : super(status, statusText, headers) {
+  Response.fromBytes(
+    int status,
+    String statusText,
+    Map<String, String> headers,
+    List<int> bytes,
+  ) : super(status, statusText, headers) {
     _body = HttpBody.fromBytes(contentType, bytes, fallbackEncoding: encoding);
   }
 
-  Response.fromString(int status, String statusText,
-      Map<String, String> headers, String? bodyString)
-      : super(status, statusText, headers) {
-    _body = HttpBody.fromString(contentType, bodyString,
-        fallbackEncoding: encoding);
+  Response.fromString(
+    int status,
+    String statusText,
+    Map<String, String> headers,
+    String? bodyString,
+  ) : super(status, statusText, headers) {
+    _body = HttpBody.fromString(
+      contentType,
+      bodyString,
+      fallbackEncoding: encoding,
+    );
   }
 
   /// This response's body. Provides synchronous access to the response body as
@@ -105,12 +120,13 @@ class Response extends BaseResponse {
 
   /// Create a new [Response] using all the values from this instance except
   /// for the parameters specified.
-  Response replace(
-      {List<int>? bodyBytes,
-      String? bodyString,
-      int? status,
-      String? statusText,
-      Map<String, String>? headers}) {
+  Response replace({
+    List<int>? bodyBytes,
+    String? bodyString,
+    int? status,
+    String? statusText,
+    Map<String, String>? headers,
+  }) {
     status = status ?? this.status;
     statusText = statusText ?? this.statusText;
     headers = headers ?? this.headers;
@@ -133,16 +149,26 @@ class Response extends BaseResponse {
 class StreamedResponse extends BaseResponse {
   late StreamedHttpBody _body;
 
-  StreamedResponse._(int status, String statusText, Map<String, String> headers,
-      StreamedHttpBody body)
-      : _body = body,
-        super(status, statusText, headers);
+  StreamedResponse._(
+    int status,
+    String statusText,
+    Map<String, String> headers,
+    StreamedHttpBody body,
+  ) : _body = body,
+      super(status, statusText, headers);
 
-  StreamedResponse.fromByteStream(int status, String statusText,
-      Map<String, String> headers, Stream<List<int>> byteStream)
-      : super(status, statusText, headers) {
-    _body = StreamedHttpBody.fromByteStream(contentType, byteStream,
-        contentLength: contentLength, fallbackEncoding: encoding);
+  StreamedResponse.fromByteStream(
+    int status,
+    String statusText,
+    Map<String, String> headers,
+    Stream<List<int>> byteStream,
+  ) : super(status, statusText, headers) {
+    _body = StreamedHttpBody.fromByteStream(
+      contentType,
+      byteStream,
+      contentLength: contentLength,
+      fallbackEncoding: encoding,
+    );
   }
 
   /// This response's body. Provides access to the response body as a byte
@@ -159,11 +185,12 @@ class StreamedResponse extends BaseResponse {
 
   /// Create a new [StreamedResponse] using all the values from this instance
   /// except for the parameters specified.
-  StreamedResponse replace(
-      {Stream<List<int>>? byteStream,
-      int? status,
-      String? statusText,
-      Map<String, String>? headers}) {
+  StreamedResponse replace({
+    Stream<List<int>>? byteStream,
+    int? status,
+    String? statusText,
+    Map<String, String>? headers,
+  }) {
     status = status ?? this.status;
     statusText = statusText ?? this.statusText;
     headers = headers ?? this.headers;
@@ -171,7 +198,11 @@ class StreamedResponse extends BaseResponse {
       return StreamedResponse._(status, statusText, headers, _body);
     } else {
       return StreamedResponse.fromByteStream(
-          status, statusText, headers, byteStream);
+        status,
+        statusText,
+        headers,
+        byteStream,
+      );
     }
   }
 }

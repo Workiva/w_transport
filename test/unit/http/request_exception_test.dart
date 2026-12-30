@@ -19,7 +19,11 @@ void main() {
         final request = MockRequest();
 
         final exception = transport.RequestException(
-            'POST', Uri.parse('/path'), request, null);
+          'POST',
+          Uri.parse('/path'),
+          request,
+          null,
+        );
         expect(exception.toString(), contains('POST'));
         expect(exception.toString(), contains('/path'));
       });
@@ -28,7 +32,11 @@ void main() {
         final response = MockResponse.ok();
         final request = MockRequest();
         final exception = transport.RequestException(
-            'GET', Uri.parse('/'), request, response);
+          'GET',
+          Uri.parse('/'),
+          request,
+          response,
+        );
         expect(exception.toString(), contains('200 OK'));
       });
 
@@ -36,7 +44,12 @@ void main() {
         final request = MockRequest();
 
         final exception = transport.RequestException(
-            'GET', Uri.parse('/'), request, null, Exception('original'));
+          'GET',
+          Uri.parse('/'),
+          request,
+          null,
+          Exception('original'),
+        );
         expect(exception.toString(), contains('original'));
       });
     });

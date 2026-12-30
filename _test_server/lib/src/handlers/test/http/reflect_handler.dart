@@ -53,12 +53,16 @@ class ReflectHandler extends Handler {
         encoding = latin1;
       } else {
         final contentType = MediaType(
-            request.headers.contentType!.primaryType,
-            request.headers.contentType!.subType,
-            request.headers.contentType!.parameters
-                .map((key, val) => MapEntry(key, val ?? '')));
-        encoding = http_utils.parseEncodingFromContentType(contentType,
-            fallback: latin1)!;
+          request.headers.contentType!.primaryType,
+          request.headers.contentType!.subType,
+          request.headers.contentType!.parameters.map(
+            (key, val) => MapEntry(key, val ?? ''),
+          ),
+        );
+        encoding = http_utils.parseEncodingFromContentType(
+          contentType,
+          fallback: latin1,
+        )!;
       }
 
       return await encoding.decodeStream(request);
@@ -72,8 +76,10 @@ class ReflectHandler extends Handler {
     };
 
     request.response.statusCode = HttpStatus.ok;
-    request.response.headers
-        .set('content-type', 'application/json; charset=utf-8');
+    request.response.headers.set(
+      'content-type',
+      'application/json; charset=utf-8',
+    );
     setCorsHeaders(request);
     request.response.write(json.encode(reflection));
   }

@@ -24,7 +24,8 @@ import '../../naming.dart';
 abstract mixin class ReqIntMixin implements transport.HttpInterceptor {
   @override
   Future<transport.RequestPayload> interceptRequest(
-      transport.RequestPayload payload) async {
+    transport.RequestPayload payload,
+  ) async {
     payload.request.headers['x-intercepted'] = 'true';
     return payload;
   }
@@ -33,12 +34,17 @@ abstract mixin class ReqIntMixin implements transport.HttpInterceptor {
 abstract mixin class RespIntMixin implements transport.HttpInterceptor {
   @override
   Future<transport.ResponsePayload> interceptResponse(
-      transport.ResponsePayload payload) async {
+    transport.ResponsePayload payload,
+  ) async {
     final response = payload.response! as transport.Response;
     final newHeaders = Map<String, String>.from(response.headers);
     newHeaders['x-intercepted'] = 'true';
-    payload.response = transport.Response.fromString(payload.response!.status,
-        payload.response!.statusText, newHeaders, response.body.asString());
+    payload.response = transport.Response.fromString(
+      payload.response!.status,
+      payload.response!.statusText,
+      newHeaders,
+      response.body.asString(),
+    );
     return payload;
   }
 }
@@ -53,7 +59,8 @@ class ReqRespInt extends transport.HttpInterceptor
 class AsyncInt extends transport.HttpInterceptor {
   @override
   Future<transport.RequestPayload> interceptRequest(
-      transport.RequestPayload payload) async {
+    transport.RequestPayload payload,
+  ) async {
     await Future.delayed(Duration(milliseconds: 500));
     payload.request.updateQuery({'interceptor': 'asyncint'});
     return payload;
@@ -61,14 +68,19 @@ class AsyncInt extends transport.HttpInterceptor {
 
   @override
   Future<transport.ResponsePayload> interceptResponse(
-      transport.ResponsePayload payload) async {
+    transport.ResponsePayload payload,
+  ) async {
     await Future.delayed(Duration(milliseconds: 500));
     final response = payload.response! as transport.Response;
     final headers = Map<String, String>.from(response.headers);
     headers['x-interceptor'] =
         payload.request.uri.queryParameters['interceptor'] ?? '';
-    payload.response = transport.Response.fromString(payload.response!.status,
-        payload.response!.statusText, headers, response.body.asString());
+    payload.response = transport.Response.fromString(
+      payload.response!.status,
+      payload.response!.statusText,
+      headers,
+      response.body.asString(),
+    );
     return payload;
   }
 }
@@ -181,7 +193,7 @@ void _runHttpClientSuite(transport.Client getClient()) {
   test('headers should be inherited by all requests', () async {
     final headers = <String, String>{
       'x-custom1': 'value',
-      'x-custom2': 'value2'
+      'x-custom2': 'value2',
     };
     client.headers = headers;
     expect(client.headers, equals(headers));
@@ -235,17 +247,27 @@ void _runHttpClientSuite(transport.Client getClient()) {
       ..test = (request, response, willRetry) async => true;
 
     for (final request in createAllRequestTypes(client)) {
-      expect(request.autoRetry.backOff.interval,
-          equals(client.autoRetry.backOff.interval));
-      expect(request.autoRetry.backOff.method,
-          equals(client.autoRetry.backOff.method));
-      expect(request.autoRetry.enabled, equals(client.autoRetry.enabled));
-      expect(request.autoRetry.forHttpMethods,
-          equals(client.autoRetry.forHttpMethods));
-      expect(request.autoRetry.forStatusCodes,
-          equals(client.autoRetry.forStatusCodes));
       expect(
-          request.autoRetry.forTimeouts, equals(client.autoRetry.forTimeouts));
+        request.autoRetry.backOff.interval,
+        equals(client.autoRetry.backOff.interval),
+      );
+      expect(
+        request.autoRetry.backOff.method,
+        equals(client.autoRetry.backOff.method),
+      );
+      expect(request.autoRetry.enabled, equals(client.autoRetry.enabled));
+      expect(
+        request.autoRetry.forHttpMethods,
+        equals(client.autoRetry.forHttpMethods),
+      );
+      expect(
+        request.autoRetry.forStatusCodes,
+        equals(client.autoRetry.forStatusCodes),
+      );
+      expect(
+        request.autoRetry.forTimeouts,
+        equals(client.autoRetry.forTimeouts),
+      );
       expect(request.autoRetry.maxRetries, equals(client.autoRetry.maxRetries));
       expect(request.autoRetry.test, equals(client.autoRetry.test));
     }
@@ -255,8 +277,11 @@ void _runHttpClientSuite(transport.Client getClient()) {
     client.addInterceptor(ReqInt());
     for (final request in createAllRequestTypes(client)) {
       final uri = Uri.parse('/test');
-      MockTransports.http
-          .expect('GET', uri, headers: {'x-intercepted': 'true'});
+      MockTransports.http.expect(
+        'GET',
+        uri,
+        headers: {'x-intercepted': 'true'},
+      );
       if (request is transport.MultipartRequest) {
         request.fields['f'] = 'v';
       }
@@ -281,8 +306,11 @@ void _runHttpClientSuite(transport.Client getClient()) {
     client.addInterceptor(ReqRespInt());
     for (final request in createAllRequestTypes(client)) {
       final uri = Uri.parse('/test');
-      MockTransports.http
-          .expect('GET', uri, headers: {'x-intercepted': 'true'});
+      MockTransports.http.expect(
+        'GET',
+        uri,
+        headers: {'x-intercepted': 'true'},
+      );
       if (request is transport.MultipartRequest) {
         request.fields['f'] = 'v';
       }
@@ -297,10 +325,14 @@ void _runHttpClientSuite(transport.Client getClient()) {
       ..addInterceptor(AsyncInt());
     for (final request in createAllRequestTypes(client)) {
       final uri = Uri.parse('/test');
-      final augmentedUri =
-          uri.replace(queryParameters: {'interceptor': 'asyncint'});
-      MockTransports.http
-          .expect('GET', augmentedUri, headers: {'x-intercepted': 'true'});
+      final augmentedUri = uri.replace(
+        queryParameters: {'interceptor': 'asyncint'},
+      );
+      MockTransports.http.expect(
+        'GET',
+        augmentedUri,
+        headers: {'x-intercepted': 'true'},
+      );
       if (request is transport.MultipartRequest) {
         request.fields['f'] = 'v';
       }

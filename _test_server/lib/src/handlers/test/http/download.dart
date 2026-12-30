@@ -28,8 +28,10 @@ class DownloadHandler extends Handler {
     final file = File('_test_server/lib/src/handlers/test/http/file.txt');
     final downloadStream = file.openRead();
     request.response.statusCode = HttpStatus.ok;
-    request.response.headers
-        .set('content-length', file.lengthSync().toString());
+    request.response.headers.set(
+      'content-length',
+      file.lengthSync().toString(),
+    );
     request.response.headers.set('content-type', 'text/plain; charset=utf-8');
     setCorsHeaders(request);
     await request.response.addStream(downloadStream);

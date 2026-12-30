@@ -20,8 +20,9 @@ import 'package:w_transport/w_transport.dart' as transport;
 import '../integration_paths.dart';
 
 void runCommonGlobalWebSocketMonitorIntegrationTests(
-    Future<transport.WebSocket?> connect(Uri uri),
-    {int? port}) {
+  Future<transport.WebSocket?> connect(Uri uri), {
+  int? port,
+}) {
   var closeUri = IntegrationPaths.closeUri;
   var echoUri = IntegrationPaths.echoUri;
   var fourOhFourUri = IntegrationPaths.fourOhFourUri;
@@ -32,47 +33,49 @@ void runCommonGlobalWebSocketMonitorIntegrationTests(
     pingUri = pingUri.replace(port: port);
   }
 
-  test('should support multiple monitors, each of which can be closed',
-      () async {
-    // First connection attempt - no monitors.
-    var webSocket1 = await connect(closeUri);
-    await webSocket1?.close();
+  test(
+    'should support multiple monitors, each of which can be closed',
+    () async {
+      // First connection attempt - no monitors.
+      var webSocket1 = await connect(closeUri);
+      await webSocket1?.close();
 
-    var monitor1 = transport.WebSocket.getGlobalEventMonitor();
-    var monitor1Events = <transport.WebSocketConnectEvent>[];
-    monitor1.didAttemptToConnect.listen(monitor1Events.add);
+      var monitor1 = transport.WebSocket.getGlobalEventMonitor();
+      var monitor1Events = <transport.WebSocketConnectEvent>[];
+      monitor1.didAttemptToConnect.listen(monitor1Events.add);
 
-    // Second connection attempt - monitor 1 should receive it.
-    var webSocket2 = await connect(echoUri);
-    await webSocket2?.close();
+      // Second connection attempt - monitor 1 should receive it.
+      var webSocket2 = await connect(echoUri);
+      await webSocket2?.close();
 
-    var monitor2 = transport.WebSocket.getGlobalEventMonitor();
-    var monitor2Events = <transport.WebSocketConnectEvent>[];
-    monitor2.didAttemptToConnect.listen(monitor2Events.add);
+      var monitor2 = transport.WebSocket.getGlobalEventMonitor();
+      var monitor2Events = <transport.WebSocketConnectEvent>[];
+      monitor2.didAttemptToConnect.listen(monitor2Events.add);
 
-    // Third connection attempt - monitors 1 & 2 should both receive it.
-    var webSocket3 = await connect(pingUri);
-    await webSocket3?.close();
+      // Third connection attempt - monitors 1 & 2 should both receive it.
+      var webSocket3 = await connect(pingUri);
+      await webSocket3?.close();
 
-    await monitor2.close();
+      await monitor2.close();
 
-    // Fourth connection attempt - only monitor 1 should receive it.
-    await connect(fourOhFourUri).catchError((_) => null);
+      // Fourth connection attempt - only monitor 1 should receive it.
+      await connect(fourOhFourUri).catchError((_) => null);
 
-    await monitor1.close();
+      await monitor1.close();
 
-    expect(monitor1Events.length, equals(3));
-    expect(monitor2Events.length, equals(1));
+      expect(monitor1Events.length, equals(3));
+      expect(monitor2Events.length, equals(1));
 
-    expect(monitor1Events[0].url, equals(echoUri.toString()));
-    expect(monitor1Events[0].wasSuccessful, isTrue);
+      expect(monitor1Events[0].url, equals(echoUri.toString()));
+      expect(monitor1Events[0].wasSuccessful, isTrue);
 
-    expect(monitor1Events[1].url, equals(pingUri.toString()));
-    expect(monitor1Events[1].wasSuccessful, isTrue);
-    expect(monitor2Events[0].url, equals(pingUri.toString()));
-    expect(monitor2Events[0].wasSuccessful, isTrue);
+      expect(monitor1Events[1].url, equals(pingUri.toString()));
+      expect(monitor1Events[1].wasSuccessful, isTrue);
+      expect(monitor2Events[0].url, equals(pingUri.toString()));
+      expect(monitor2Events[0].wasSuccessful, isTrue);
 
-    expect(monitor1Events[2].url, equals(fourOhFourUri.toString()));
-    expect(monitor1Events[2].wasSuccessful, isFalse);
-  });
+      expect(monitor1Events[2].url, equals(fourOhFourUri.toString()));
+      expect(monitor1Events[2].wasSuccessful, isFalse);
+    },
+  );
 }

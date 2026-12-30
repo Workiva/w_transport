@@ -15,9 +15,12 @@
 part of w_transport.src.mocks.mock_transports;
 
 typedef RequestHandler = Future<BaseResponse> Function(
-    FinalizedRequest request);
+  FinalizedRequest request,
+);
 typedef PatternRequestHandler = Future<BaseResponse> Function(
-    FinalizedRequest request, Match match);
+  FinalizedRequest request,
+  Match match,
+);
 
 class MockHttp {
   const MockHttp();
@@ -41,25 +44,44 @@ class MockHttp {
     });
   }
 
-  void expect(String method, Uri uri,
-      {Object? failWith,
-      Map<String, String>? headers,
-      BaseResponse? respondWith}) {
-    MockHttpInternal._expect(method, uri,
-        failWith: failWith, headers: headers, respondWith: respondWith);
+  void expect(
+    String method,
+    Uri uri, {
+    Object? failWith,
+    Map<String, String>? headers,
+    BaseResponse? respondWith,
+  }) {
+    MockHttpInternal._expect(
+      method,
+      uri,
+      failWith: failWith,
+      headers: headers,
+      respondWith: respondWith,
+    );
   }
 
-  void expectPattern(String method, Pattern uriPattern,
-      {Object? failWith,
-      Map<String, String>? headers,
-      BaseResponse? respondWith}) {
-    MockHttpInternal._expect(method, uriPattern,
-        failWith: failWith, headers: headers, respondWith: respondWith);
+  void expectPattern(
+    String method,
+    Pattern uriPattern, {
+    Object? failWith,
+    Map<String, String>? headers,
+    BaseResponse? respondWith,
+  }) {
+    MockHttpInternal._expect(
+      method,
+      uriPattern,
+      failWith: failWith,
+      headers: headers,
+      respondWith: respondWith,
+    );
   }
 
   @Deprecated(v3Deprecation)
-  void failRequest(BaseRequest request,
-      {Object? error, BaseResponse? response}) {
+  void failRequest(
+    BaseRequest request, {
+    Object? error,
+    BaseResponse? response,
+  }) {
     MockHttpInternal._verifyRequestIsMock(request);
     final MockBaseRequest mockRequest = request as MockBaseRequest;
     mockRequest.completeError(error: error, response: response);
@@ -79,15 +101,17 @@ class MockHttp {
     String errorMsg = '';
     if (MockHttpInternal._pending.isNotEmpty) {
       errorMsg += 'Unresolved mock requests:\n';
-      final requestLines =
-          MockHttpInternal._pending.map((e) => '\t${e.method} ${e.uri}');
+      final requestLines = MockHttpInternal._pending.map(
+        (e) => '\t${e.method} ${e.uri}',
+      );
       errorMsg += requestLines.join('\n');
       errorMsg += '\n';
     }
     if (MockHttpInternal._expectations.isNotEmpty) {
       errorMsg += 'Unsatisfied requests:\n';
-      final requestLines =
-          MockHttpInternal._expectations.map((e) => '\t${e.method} ${e.uri}');
+      final requestLines = MockHttpInternal._expectations.map(
+        (e) => '\t${e.method} ${e.uri}',
+      );
       errorMsg += requestLines.join('\n');
       errorMsg += '\n';
     }
@@ -110,8 +134,11 @@ class MockHttp {
     });
   }
 
-  MockHttpHandler whenPattern(Pattern uriPattern, PatternRequestHandler handler,
-      {String? method}) {
+  MockHttpHandler whenPattern(
+    Pattern uriPattern,
+    PatternRequestHandler handler, {
+    String? method,
+  }) {
     final patternKey = _Pattern(uriPattern);
     if (!MockHttpInternal._patternRequestHandlers.containsKey(patternKey)) {
       MockHttpInternal._patternRequestHandlers[patternKey] = {};
@@ -147,7 +174,7 @@ class MockHttpInternal {
   static Map<Uri, Map<String /* method */, RequestHandler>> _requestHandlers =
       {};
   static Map<_Pattern, Map<String /* method */, PatternRequestHandler>>
-      _patternRequestHandlers = {};
+  _patternRequestHandlers = {};
   // ignore: deprecated_member_use_from_same_package
   static List<MockBaseRequest> _pending = [];
 
@@ -158,8 +185,11 @@ class MockHttpInternal {
 
   // ignore: deprecated_member_use_from_same_package
   static void handleMockRequest(MockBaseRequest request) {
-    final matchingExpectations =
-        _getMatchingExpectations(request.method, request.uri, request.headers);
+    final matchingExpectations = _getMatchingExpectations(
+      request.method,
+      request.uri,
+      request.headers,
+    );
     if (matchingExpectations.isNotEmpty) {
       // If this request was expected, resolve it as planned.
       _RequestExpectation expectation = matchingExpectations.first;
@@ -177,21 +207,30 @@ class MockHttpInternal {
       // If a handler was set up for this type of request, call the handler.
       if (handlerMatch.handler is RequestHandler) {
         request.onSent.then((FinalizedRequest finalizedRequest) {
-          handlerMatch.handler(finalizedRequest).then((response) {
-            request.complete(response: response);
-          }, onError: (error) {
-            request.completeError(error: error);
-          });
+          handlerMatch
+              .handler(finalizedRequest)
+              .then(
+                (response) {
+                  request.complete(response: response);
+                },
+                onError: (error) {
+                  request.completeError(error: error);
+                },
+              );
         });
         return;
       } else if (handlerMatch.handler is PatternRequestHandler) {
         request.onSent.then((FinalizedRequest finalizedRequest) {
-          handlerMatch.handler(finalizedRequest, handlerMatch.match).then(
-              (response) {
-            request.complete(response: response);
-          }, onError: (error) {
-            request.completeError(error: error);
-          });
+          handlerMatch
+              .handler(finalizedRequest, handlerMatch.match)
+              .then(
+                (response) {
+                  request.complete(response: response);
+                },
+                onError: (error) {
+                  request.completeError(error: error);
+                },
+              );
         });
         return;
       }
@@ -202,29 +241,44 @@ class MockHttpInternal {
   }
 
   static bool hasHandlerForRequest(
-      String? method, Uri uri, Map<String, String> headers) {
+    String? method,
+    Uri uri,
+    Map<String, String> headers,
+  ) {
     if (_getMatchingExpectations(method, uri, headers).isNotEmpty) return true;
     if (_getMatchingHandler(method, uri) != null) return true;
     return false;
   }
 
-  static void _expect(String method, Object uri,
-      {Object? failWith,
-      Map<String, String>? headers,
-      BaseResponse? respondWith}) {
+  static void _expect(
+    String method,
+    Object uri, {
+    Object? failWith,
+    Map<String, String>? headers,
+    BaseResponse? respondWith,
+  }) {
     if (failWith != null && respondWith != null) {
       throw ArgumentError('Use failWith OR respondWith, but not both.');
     }
     if (failWith == null && respondWith == null) {
       respondWith = MockResponse.ok();
     }
-    _expectations.add(_RequestExpectation(method, uri,
+    _expectations.add(
+      _RequestExpectation(
+        method,
+        uri,
         headers == null ? null : CaseInsensitiveMap<String>.from(headers),
-        failWith: failWith, respondWith: respondWith));
+        failWith: failWith,
+        respondWith: respondWith,
+      ),
+    );
   }
 
   static Iterable<_RequestExpectation> _getMatchingExpectations(
-      String? method, Uri uri, Map<String, String> headers) {
+    String? method,
+    Uri uri,
+    Map<String, String> headers,
+  ) {
     headers = CaseInsensitiveMap<String>.from(headers);
 
     return _expectations.where((e) {
@@ -254,21 +308,22 @@ class MockHttpInternal {
   }
 
   static _RequestHandlerMatch? _getMatchingHandler(String? method, Uri uri) {
-    final matchingRequestHandlerKey =
-        _requestHandlers.keys.firstWhereOrNull((key) {
+    final matchingRequestHandlerKey = _requestHandlers.keys.firstWhereOrNull((
+      key,
+    ) {
       return key == uri;
     });
 
     Match? match;
-    final matchingPatternRequestHandlerKey =
-        _patternRequestHandlers.keys.firstWhereOrNull((pattern) {
-      final matches = pattern.allMatches(uri.toString());
-      if (matches.isNotEmpty) {
-        match = matches.first;
-        return true;
-      }
-      return false;
-    });
+    final matchingPatternRequestHandlerKey = _patternRequestHandlers.keys
+        .firstWhereOrNull((pattern) {
+          final matches = pattern.allMatches(uri.toString());
+          if (matches.isNotEmpty) {
+            match = matches.first;
+            return true;
+          }
+          return false;
+        });
 
     Map<String, Function>? handlersByMethod;
     if (matchingRequestHandlerKey != null) {
@@ -290,15 +345,18 @@ class MockHttpInternal {
       }
     }
     if (handler == null) return null;
-    return _RequestHandlerMatch(handler,
-        match: handler is PatternRequestHandler ? match : null);
+    return _RequestHandlerMatch(
+      handler,
+      match: handler is PatternRequestHandler ? match : null,
+    );
   }
 
   static void _verifyRequestIsMock(BaseRequest? request) {
     // ignore: deprecated_member_use_from_same_package
     if (request is! MockBaseRequest) {
       throw ArgumentError.value(
-          'Request must be of type MockBaseRequest. Make sure you configured w_transport for testing.');
+        'Request must be of type MockBaseRequest. Make sure you configured w_transport for testing.',
+      );
     }
   }
 }
@@ -372,6 +430,11 @@ class _RequestExpectation {
   BaseResponse? respondWith;
   final Object uri;
 
-  _RequestExpectation(this.method, this.uri, this.headers,
-      {this.failWith, this.respondWith});
+  _RequestExpectation(
+    this.method,
+    this.uri,
+    this.headers, {
+    this.failWith,
+    this.respondWith,
+  });
 }

@@ -24,11 +24,13 @@ import 'package:w_transport/src/http/utils.dart' as http_utils;
 class MockResponse implements Response {
   late Response _response;
 
-  MockResponse(int status,
-      {body,
-      Encoding? encoding,
-      Map<String, String>? headers,
-      String? statusText}) {
+  MockResponse(
+    int status, {
+    body,
+    Encoding? encoding,
+    Map<String, String>? headers,
+    String? statusText,
+  }) {
     // Ensure the headers are case insensitive.
     headers = CaseInsensitiveMap<String>.from(headers ?? {});
 
@@ -50,45 +52,64 @@ class MockResponse implements Response {
       _response = Response.fromBytes(status, statusText, headers, body);
     } else {
       throw ArgumentError(
-          'Mock response body must be a String or bytes (List<int>).');
+        'Mock response body must be a String or bytes (List<int>).',
+      );
     }
   }
 
-  factory MockResponse.ok(
-          {body, Map<String, String>? headers, String? statusText}) =>
-      MockResponse(200, body: body, headers: headers, statusText: statusText);
+  factory MockResponse.ok({
+    body,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockResponse(200, body: body, headers: headers, statusText: statusText);
 
-  factory MockResponse.badRequest(
-          {body, Map<String, String>? headers, String? statusText}) =>
-      MockResponse(400, body: body, headers: headers, statusText: statusText);
+  factory MockResponse.badRequest({
+    body,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockResponse(400, body: body, headers: headers, statusText: statusText);
 
-  factory MockResponse.unauthorized(
-          {body, Map<String, String>? headers, String? statusText}) =>
-      MockResponse(401, body: body, headers: headers, statusText: statusText);
+  factory MockResponse.unauthorized({
+    body,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockResponse(401, body: body, headers: headers, statusText: statusText);
 
-  factory MockResponse.forbidden(
-          {body, Map<String, String>? headers, String? statusText}) =>
-      MockResponse(403, body: body, headers: headers, statusText: statusText);
+  factory MockResponse.forbidden({
+    body,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockResponse(403, body: body, headers: headers, statusText: statusText);
 
-  factory MockResponse.notFound(
-          {body, Map<String, String>? headers, String? statusText}) =>
-      MockResponse(404, body: body, headers: headers, statusText: statusText);
+  factory MockResponse.notFound({
+    body,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockResponse(404, body: body, headers: headers, statusText: statusText);
 
-  factory MockResponse.methodNotAllowed(
-          {body, Map<String, String>? headers, String? statusText}) =>
-      MockResponse(405, body: body, headers: headers, statusText: statusText);
+  factory MockResponse.methodNotAllowed({
+    body,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockResponse(405, body: body, headers: headers, statusText: statusText);
 
-  factory MockResponse.internalServerError(
-          {body, Map<String, String>? headers, String? statusText}) =>
-      MockResponse(500, body: body, headers: headers, statusText: statusText);
+  factory MockResponse.internalServerError({
+    body,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockResponse(500, body: body, headers: headers, statusText: statusText);
 
-  factory MockResponse.notImplemented(
-          {body, Map<String, String>? headers, String? statusText}) =>
-      MockResponse(501, body: body, headers: headers, statusText: statusText);
+  factory MockResponse.notImplemented({
+    body,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockResponse(501, body: body, headers: headers, statusText: statusText);
 
-  factory MockResponse.badGateway(
-          {body, Map<String, String>? headers, String? statusText}) =>
-      MockResponse(502, body: body, headers: headers, statusText: statusText);
+  factory MockResponse.badGateway({
+    body,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockResponse(502, body: body, headers: headers, statusText: statusText);
 
   @override
   HttpBody get body => _response.body;
@@ -112,29 +133,33 @@ class MockResponse implements Response {
   String get statusText => _response.statusText;
 
   @override
-  Response replace(
-      {List<int>? bodyBytes,
-      String? bodyString,
-      int? status,
-      String? statusText,
-      Map<String, String>? headers}) {
+  Response replace({
+    List<int>? bodyBytes,
+    String? bodyString,
+    int? status,
+    String? statusText,
+    Map<String, String>? headers,
+  }) {
     return _response.replace(
-        bodyBytes: bodyBytes,
-        bodyString: bodyString,
-        status: status,
-        statusText: statusText,
-        headers: headers);
+      bodyBytes: bodyBytes,
+      bodyString: bodyString,
+      status: status,
+      statusText: statusText,
+      headers: headers,
+    );
   }
 }
 
 class MockStreamedResponse implements StreamedResponse {
   late StreamedResponse _response;
 
-  MockStreamedResponse(int status,
-      {Stream<List<int>>? byteStream,
-      Encoding? encoding,
-      Map<String, String>? headers,
-      String? statusText}) {
+  MockStreamedResponse(
+    int status, {
+    Stream<List<int>>? byteStream,
+    Encoding? encoding,
+    Map<String, String>? headers,
+    String? statusText,
+  }) {
     // Ensure the headers are case insensitive.
     headers = CaseInsensitiveMap<String>.from(headers ?? {});
 
@@ -151,71 +176,111 @@ class MockStreamedResponse implements StreamedResponse {
 
     // Construct the body according to the data type.
     _response = StreamedResponse.fromByteStream(
-        status, statusText, headers, byteStream);
+      status,
+      statusText,
+      headers,
+      byteStream,
+    );
   }
 
-  factory MockStreamedResponse.ok(
-          {Stream<List<int>>? byteStream,
-          Map<String, String>? headers,
-          String? statusText}) =>
-      MockStreamedResponse(200,
-          byteStream: byteStream, headers: headers, statusText: statusText);
+  factory MockStreamedResponse.ok({
+    Stream<List<int>>? byteStream,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockStreamedResponse(
+    200,
+    byteStream: byteStream,
+    headers: headers,
+    statusText: statusText,
+  );
 
-  factory MockStreamedResponse.badRequest(
-          {Stream<List<int>>? byteStream,
-          Map<String, String>? headers,
-          String? statusText}) =>
-      MockStreamedResponse(400,
-          byteStream: byteStream, headers: headers, statusText: statusText);
+  factory MockStreamedResponse.badRequest({
+    Stream<List<int>>? byteStream,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockStreamedResponse(
+    400,
+    byteStream: byteStream,
+    headers: headers,
+    statusText: statusText,
+  );
 
-  factory MockStreamedResponse.unauthorized(
-          {Stream<List<int>>? byteStream,
-          Map<String, String>? headers,
-          String? statusText}) =>
-      MockStreamedResponse(401,
-          byteStream: byteStream, headers: headers, statusText: statusText);
+  factory MockStreamedResponse.unauthorized({
+    Stream<List<int>>? byteStream,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockStreamedResponse(
+    401,
+    byteStream: byteStream,
+    headers: headers,
+    statusText: statusText,
+  );
 
-  factory MockStreamedResponse.forbidden(
-          {Stream<List<int>>? byteStream,
-          Map<String, String>? headers,
-          String? statusText}) =>
-      MockStreamedResponse(403,
-          byteStream: byteStream, headers: headers, statusText: statusText);
+  factory MockStreamedResponse.forbidden({
+    Stream<List<int>>? byteStream,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockStreamedResponse(
+    403,
+    byteStream: byteStream,
+    headers: headers,
+    statusText: statusText,
+  );
 
-  factory MockStreamedResponse.notFound(
-          {Stream<List<int>>? byteStream,
-          Map<String, String>? headers,
-          String? statusText}) =>
-      MockStreamedResponse(404,
-          byteStream: byteStream, headers: headers, statusText: statusText);
+  factory MockStreamedResponse.notFound({
+    Stream<List<int>>? byteStream,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockStreamedResponse(
+    404,
+    byteStream: byteStream,
+    headers: headers,
+    statusText: statusText,
+  );
 
-  factory MockStreamedResponse.methodNotAllowed(
-          {Stream<List<int>>? byteStream,
-          Map<String, String>? headers,
-          String? statusText}) =>
-      MockStreamedResponse(405,
-          byteStream: byteStream, headers: headers, statusText: statusText);
+  factory MockStreamedResponse.methodNotAllowed({
+    Stream<List<int>>? byteStream,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockStreamedResponse(
+    405,
+    byteStream: byteStream,
+    headers: headers,
+    statusText: statusText,
+  );
 
-  factory MockStreamedResponse.internalServerError(
-          {Stream<List<int>>? byteStream,
-          Map<String, String>? headers,
-          String? statusText}) =>
-      MockStreamedResponse(500,
-          byteStream: byteStream, headers: headers, statusText: statusText);
+  factory MockStreamedResponse.internalServerError({
+    Stream<List<int>>? byteStream,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockStreamedResponse(
+    500,
+    byteStream: byteStream,
+    headers: headers,
+    statusText: statusText,
+  );
 
-  factory MockStreamedResponse.notImplemented(
-          {Stream<List<int>>? byteStream,
-          Map<String, String>? headers,
-          String? statusText}) =>
-      MockStreamedResponse(501,
-          byteStream: byteStream, headers: headers, statusText: statusText);
+  factory MockStreamedResponse.notImplemented({
+    Stream<List<int>>? byteStream,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockStreamedResponse(
+    501,
+    byteStream: byteStream,
+    headers: headers,
+    statusText: statusText,
+  );
 
-  factory MockStreamedResponse.badGateway(
-          {Stream<List<int>>? byteStream,
-          Map<String, String>? headers,
-          String? statusText}) =>
-      MockStreamedResponse(502,
-          byteStream: byteStream, headers: headers, statusText: statusText);
+  factory MockStreamedResponse.badGateway({
+    Stream<List<int>>? byteStream,
+    Map<String, String>? headers,
+    String? statusText,
+  }) => MockStreamedResponse(
+    502,
+    byteStream: byteStream,
+    headers: headers,
+    statusText: statusText,
+  );
 
   @override
   StreamedHttpBody get body => _response.body;
@@ -239,16 +304,18 @@ class MockStreamedResponse implements StreamedResponse {
   String get statusText => _response.statusText;
 
   @override
-  StreamedResponse replace(
-      {Stream<List<int>>? byteStream,
-      int? status,
-      String? statusText,
-      Map<String, String>? headers}) {
+  StreamedResponse replace({
+    Stream<List<int>>? byteStream,
+    int? status,
+    String? statusText,
+    Map<String, String>? headers,
+  }) {
     return _response.replace(
-        byteStream: byteStream,
-        status: status,
-        statusText: statusText,
-        headers: headers);
+      byteStream: byteStream,
+      status: status,
+      statusText: statusText,
+      headers: headers,
+    );
   }
 }
 

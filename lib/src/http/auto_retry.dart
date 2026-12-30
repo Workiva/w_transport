@@ -25,7 +25,10 @@ import 'package:w_transport/src/http/requests.dart';
 import 'package:w_transport/src/http/response.dart';
 
 typedef RetryTest = Future<bool> Function(
-    FinalizedRequest request, BaseResponse? response, bool willRetry);
+  FinalizedRequest request,
+  BaseResponse? response,
+  bool willRetry,
+);
 
 /// The valid retry back-off methods.
 enum RetryBackOffMethod { exponential, fixed, none }
@@ -181,7 +184,9 @@ class RequestAutoRetry extends AutoRetryConfig {
 
 @visibleForTesting
 Duration? getRetryTimeoutThreshold(
-    Duration? timeoutThreshold, int numAttempts) {
+  Duration? timeoutThreshold,
+  int numAttempts,
+) {
   if (numAttempts <= 0 || timeoutThreshold == null) return timeoutThreshold;
   var threshold = timeoutThreshold * numAttempts;
   var maxTimeout = Duration(seconds: max(timeoutThreshold.inSeconds, 60));
@@ -217,24 +222,26 @@ class RetryBackOff {
 
   /// Construct a new exponential back-off representation where [interval] is
   /// the base duration from which each delay will be calculated.
-  const RetryBackOff.exponential(this.interval,
-      {this.withJitter = true, Duration? maxInterval})
-      : method = RetryBackOffMethod.exponential,
-        maxInterval = maxInterval ?? defaultMaxInterval;
+  const RetryBackOff.exponential(
+    this.interval, {
+    this.withJitter = true,
+    Duration? maxInterval,
+  }) : method = RetryBackOffMethod.exponential,
+       maxInterval = maxInterval ?? defaultMaxInterval;
 
   /// Construct a new fixed back-off representation where [interval] is the
   /// delay between each retry.
   const RetryBackOff.fixed(this.interval, {this.withJitter = true})
-      : method = RetryBackOffMethod.fixed,
-        maxInterval = null;
+    : method = RetryBackOffMethod.fixed,
+      maxInterval = null;
 
   /// Construct a null back-off representation, meaning no delay between retry
   /// attempts.
   const RetryBackOff.none()
-      : interval = null,
-        method = RetryBackOffMethod.none,
-        withJitter = false,
-        maxInterval = null;
+    : interval = null,
+      method = RetryBackOffMethod.none,
+      withJitter = false,
+      maxInterval = null;
 
   /// Use [interval] instead.
   @Deprecated(v3Deprecation)

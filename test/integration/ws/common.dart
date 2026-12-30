@@ -19,10 +19,11 @@ import 'package:w_transport/w_transport.dart' as transport;
 
 import '../integration_paths.dart';
 
-void runCommonWebSocketIntegrationTests(
-    {Future<transport.WebSocket?> connect(Uri uri)?,
-    int? port,
-    transport.TransportPlatform? transportPlatform}) {
+void runCommonWebSocketIntegrationTests({
+  Future<transport.WebSocket?> connect(Uri uri)?,
+  int? port,
+  transport.TransportPlatform? transportPlatform,
+}) {
   connect ??= (uri) =>
       transport.WebSocket.connect(uri, transportPlatform: transportPlatform);
   Uri closeUri = IntegrationPaths.closeUri;
@@ -37,7 +38,9 @@ void runCommonWebSocketIntegrationTests(
 
   test('should throw if connection cannot be established', () async {
     expect(
-        connect!(fourOhFourUri), throwsA(isA<transport.WebSocketException>()));
+      connect!(fourOhFourUri),
+      throwsA(isA<transport.WebSocketException>()),
+    );
   });
 
   test('add() should send a message', () async {
@@ -69,23 +72,26 @@ void runCommonWebSocketIntegrationTests(
     }, throwsStateError);
   });
 
-  test('addError() should close the socket with an error that can be caught',
-      () async {
-    final webSocket = await connect!(echoUri);
-    webSocket?.addError(
-        Exception('Exception should close the socket with an error.'));
+  test(
+    'addError() should close the socket with an error that can be caught',
+    () async {
+      final webSocket = await connect!(echoUri);
+      webSocket?.addError(
+        Exception('Exception should close the socket with an error.'),
+      );
 
-    Object? error;
-    try {
-      await webSocket?.done;
-    } catch (e) {
-      error = e;
-    }
+      Object? error;
+      try {
+        await webSocket?.done;
+      } catch (e) {
+        error = e;
+      }
 
-    expect(error, isNotNull);
-    expect(error, isException);
-    await webSocket?.close().catchError((_) {});
-  });
+      expect(error, isNotNull);
+      expect(error, isException);
+      await webSocket?.close().catchError((_) {});
+    },
+  );
 
   test('addStream() should send a Stream of data', () async {
     final webSocket = await connect!(echoUri);
@@ -98,43 +104,51 @@ void runCommonWebSocketIntegrationTests(
     await webSocket.close();
   });
 
-  test('addStream() should support sending multiple Streams serially',
-      () async {
-    final webSocket = await connect!(echoUri);
-    final helper = WSHelper(webSocket!);
+  test(
+    'addStream() should support sending multiple Streams serially',
+    () async {
+      final webSocket = await connect!(echoUri);
+      final helper = WSHelper(webSocket!);
 
-    final stream1 = Stream.fromIterable(['message1a', 'message2a']);
-    final stream2 = Stream.fromIterable(['message1b', 'message2b']);
-    await webSocket.addStream(stream1);
-    await webSocket.addStream(stream2);
-    await helper.messagesReceived(4);
-    expect(helper.messages,
-        unorderedEquals(['message1a', 'message1b', 'message2a', 'message2b']));
-    await webSocket.close();
-  });
+      final stream1 = Stream.fromIterable(['message1a', 'message2a']);
+      final stream2 = Stream.fromIterable(['message1b', 'message2b']);
+      await webSocket.addStream(stream1);
+      await webSocket.addStream(stream2);
+      await helper.messagesReceived(4);
+      expect(
+        helper.messages,
+        unorderedEquals(['message1a', 'message1b', 'message2a', 'message2b']),
+      );
+      await webSocket.close();
+    },
+  );
 
-  test('addStream() should throw if multiple Streams added concurrently',
-      () async {
-    final webSocket = await connect!(echoUri);
+  test(
+    'addStream() should throw if multiple Streams added concurrently',
+    () async {
+      final webSocket = await connect!(echoUri);
 
-    final stream = Stream.fromIterable(['message1', 'message2']);
-    final firstFuture = webSocket?.addStream(stream);
-    final lateFuture = webSocket?.addStream(stream);
-    expect(lateFuture, throwsStateError);
-    await firstFuture;
-    try {
-      await lateFuture;
-    } catch (_) {}
-    try {
-      await webSocket?.close();
-    } catch (_) {}
-  });
+      final stream = Stream.fromIterable(['message1', 'message2']);
+      final firstFuture = webSocket?.addStream(stream);
+      final lateFuture = webSocket?.addStream(stream);
+      expect(lateFuture, throwsStateError);
+      await firstFuture;
+      try {
+        await lateFuture;
+      } catch (_) {}
+      try {
+        await webSocket?.close();
+      } catch (_) {}
+    },
+  );
 
   test('addStream() should throw after sink has been closed', () async {
     final webSocket = await connect!(echoUri);
     await webSocket?.close();
-    expect(webSocket?.addStream(Stream.fromIterable(['too late'])),
-        throwsStateError);
+    expect(
+      webSocket?.addStream(Stream.fromIterable(['too late'])),
+      throwsStateError,
+    );
   });
 
   test('addStream() should cause socket to close if error is added', () async {
@@ -190,9 +204,12 @@ void runCommonWebSocketIntegrationTests(
     final webSocket = await connect!(echoUri);
 
     final c = Completer<Null>();
-    webSocket?.listen((_) {}, onDone: () {
-      c.complete();
-    });
+    webSocket?.listen(
+      (_) {},
+      onDone: () {
+        c.complete();
+      },
+    );
 
     // ignore: unawaited_futures
     webSocket?.close();
@@ -200,39 +217,45 @@ void runCommonWebSocketIntegrationTests(
     await c.future;
   });
 
-  test('should have the close code and reason available in onDone() callback',
-      () async {
-    final webSocket = await connect!(echoUri);
+  test(
+    'should have the close code and reason available in onDone() callback',
+    () async {
+      final webSocket = await connect!(echoUri);
 
-    final c = Completer<Null>();
-    webSocket?.listen((_) {}, onDone: () {
-      expect(webSocket.closeCode, equals(4001));
-      expect(webSocket.closeReason, equals('Closed.'));
+      final c = Completer<Null>();
+      webSocket?.listen(
+        (_) {},
+        onDone: () {
+          expect(webSocket.closeCode, equals(4001));
+          expect(webSocket.closeReason, equals('Closed.'));
 
-      c.complete();
-    });
+          c.complete();
+        },
+      );
 
-    webSocket?.add('echo');
+      webSocket?.add('echo');
 
-    Timer(Duration(milliseconds: 200), () {
-      webSocket?.close(4001, 'Closed.');
-    });
+      Timer(Duration(milliseconds: 200), () {
+        webSocket?.close(4001, 'Closed.');
+      });
 
-    await c.future;
-  });
+      await c.future;
+    },
+  );
 
   test(
-      'should close successfully if a subscription is canceled prior to closing',
-      () async {
-    final webSocket = await connect!(echoUri);
+    'should close successfully if a subscription is canceled prior to closing',
+    () async {
+      final webSocket = await connect!(echoUri);
 
-    final subscription = webSocket?.listen((_) {});
-    await subscription?.cancel();
+      final subscription = webSocket?.listen((_) {});
+      await subscription?.cancel();
 
-    await webSocket?.close(4001, 'Closed.');
-    expect(webSocket?.closeCode, equals(4001));
-    expect(webSocket?.closeReason, equals('Closed.'));
-  });
+      await webSocket?.close(4001, 'Closed.');
+      expect(webSocket?.closeCode, equals(4001));
+      expect(webSocket?.closeReason, equals('Closed.'));
+    },
+  );
 
   test('should not receive events once the subscription is canceled', () async {
     final webSocket = await connect!(echoUri);
@@ -240,11 +263,14 @@ void runCommonWebSocketIntegrationTests(
     bool doneEventReceived = false;
     int messagesReceived = 0;
 
-    final subscription = webSocket?.listen((_) {
-      messagesReceived++;
-    }, onDone: () {
-      doneEventReceived = true;
-    });
+    final subscription = webSocket?.listen(
+      (_) {
+        messagesReceived++;
+      },
+      onDone: () {
+        doneEventReceived = true;
+      },
+    );
     webSocket?.add('one');
     await Future.delayed(Duration(milliseconds: 200));
 
@@ -293,17 +319,17 @@ void runCommonWebSocketIntegrationTests(
     await webSocket?.close();
   });
 
-  test('should have the close code and reason available after closing',
-      () async {
-    final webSocket = await connect!(echoUri);
-    await webSocket?.close(4001, 'Closed.');
-    expect(webSocket?.closeCode, equals(4001));
-    expect(webSocket?.closeReason, equals('Closed.'));
-  });
-
   test(
-      'should close and properly drain stream even if no listeners were registered',
-      () async {
+    'should have the close code and reason available after closing',
+    () async {
+      final webSocket = await connect!(echoUri);
+      await webSocket?.close(4001, 'Closed.');
+      expect(webSocket?.closeCode, equals(4001));
+      expect(webSocket?.closeReason, equals('Closed.'));
+    },
+  );
+
+  test('should close and properly drain stream even if no listeners were registered', () async {
     final webSocket = await connect!(echoUri);
     await webSocket?.close();
   });
@@ -316,15 +342,16 @@ void runCommonWebSocketIntegrationTests(
   });
 
   test(
-      'should ignore close() being called after the server closes the connection',
-      () async {
-    final webSocket = await connect!(closeUri);
-    webSocket?.add(_closeRequest(4001, 'Closed by server.'));
-    await webSocket?.done;
-    await webSocket?.close(4002, 'Late close.');
-    expect(webSocket?.closeCode, equals(4001));
-    expect(webSocket?.closeReason, equals('Closed by server.'));
-  });
+    'should ignore close() being called after the server closes the connection',
+    () async {
+      final webSocket = await connect!(closeUri);
+      webSocket?.add(_closeRequest(4001, 'Closed by server.'));
+      await webSocket?.done;
+      await webSocket?.close(4002, 'Late close.');
+      expect(webSocket?.closeCode, equals(4001));
+      expect(webSocket?.closeReason, equals('Closed by server.'));
+    },
+  );
 
   test('should ignore close() calls after the first call', () async {
     final webSocket = await connect!(echoUri);
@@ -334,9 +361,7 @@ void runCommonWebSocketIntegrationTests(
     expect(webSocket?.closeReason, equals('Custom close.'));
   });
 
-  test(
-      'should report the close code and reason that the server used when closing the connection',
-      () async {
+  test('should report the close code and reason that the server used when closing the connection', () async {
     final socket = await connect!(closeUri);
     socket?.add(_closeRequest(4001, 'Closed by server.'));
     await socket?.done;
@@ -366,52 +391,55 @@ void runCommonWebSocketIntegrationTests(
   });
 
   test(
-      'the first event should be received if a subscription is made immediately',
-      () async {
-    final webSocket = await connect!(echoUri);
+    'the first event should be received if a subscription is made immediately',
+    () async {
+      final webSocket = await connect!(echoUri);
 
-    final c = Completer<String>();
-    webSocket?.listen((data) {
-      c.complete(data);
-    });
-    webSocket?.add('first');
+      final c = Completer<String>();
+      webSocket?.listen((data) {
+        c.complete(data);
+      });
+      webSocket?.add('first');
 
-    expect(await c.future, equals('first'));
-    await webSocket?.close();
-  });
+      expect(await c.future, equals('first'));
+      await webSocket?.close();
+    },
+  );
 
-  test('all event streams should respect pause() and resume() signals',
-      () async {
-    final webSocket = await connect!(echoUri);
-    final messages = <String>[];
+  test(
+    'all event streams should respect pause() and resume() signals',
+    () async {
+      final webSocket = await connect!(echoUri);
+      final messages = <String>[];
 
-    // no subscription yet, messages should be discarded
-    webSocket?.add('1');
-    await Future.delayed(Duration(milliseconds: 200));
+      // no subscription yet, messages should be discarded
+      webSocket?.add('1');
+      await Future.delayed(Duration(milliseconds: 200));
 
-    // setup a subscription, messages should be recorded
-    final sub = webSocket?.listen((data) {
-      messages.add(data);
-    });
-    webSocket?.add('2');
-    await Future.delayed(Duration(milliseconds: 200));
+      // setup a subscription, messages should be recorded
+      final sub = webSocket?.listen((data) {
+        messages.add(data);
+      });
+      webSocket?.add('2');
+      await Future.delayed(Duration(milliseconds: 200));
 
-    // pause the subscription, messages should be discarded
-    sub?.pause();
-    await Future.delayed(Duration(milliseconds: 200));
-    webSocket?.add('3');
-    await Future.delayed(Duration(milliseconds: 200));
+      // pause the subscription, messages should be discarded
+      sub?.pause();
+      await Future.delayed(Duration(milliseconds: 200));
+      webSocket?.add('3');
+      await Future.delayed(Duration(milliseconds: 200));
 
-    // resume the subscription, messages should be recorded again
-    sub?.resume();
-    await Future.delayed(Duration(milliseconds: 200));
-    webSocket?.add('4');
-    await Future.delayed(Duration(milliseconds: 200));
+      // resume the subscription, messages should be recorded again
+      sub?.resume();
+      await Future.delayed(Duration(milliseconds: 200));
+      webSocket?.add('4');
+      await Future.delayed(Duration(milliseconds: 200));
 
-    expect(messages, orderedEquals(['2', '4']));
-    await webSocket?.close();
-    await sub?.cancel();
-  });
+      expect(messages, orderedEquals(['2', '4']));
+      await webSocket?.close();
+      await sub?.cancel();
+    },
+  );
 
   test('should support calling pause() with a resume signal', () async {
     final webSocket = await connect!(echoUri);
@@ -443,9 +471,7 @@ void runCommonWebSocketIntegrationTests(
     await sub?.cancel();
   });
 
-  test(
-      'should support calling pause() with a resume signal even if it resolves with an error',
-      () async {
+  test('should support calling pause() with a resume signal even if it resolves with an error', () async {
     final webSocket = await connect!(echoUri);
     final messages = <String>[];
 

@@ -66,8 +66,10 @@ class RemoteFiles {
   void _startPolling() {
     if (!_connected) return;
     _poll().then((_) {
-      _pollingTimer =
-          Timer(Duration(seconds: _remoteFilePollingInterval), _startPolling);
+      _pollingTimer = Timer(
+        Duration(seconds: _remoteFilePollingInterval),
+        _startPolling,
+      );
     });
   }
 

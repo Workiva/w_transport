@@ -12,11 +12,9 @@ CompoundTool withServers(DevTool tool) {
     ..addTool(sockjsServer.stopper, alwaysRun: true);
 }
 
-BackgroundProcessTool _sockjsServer() => BackgroundProcessTool(
-      'node',
-      ['tool/sockjs.js'],
-      delayAfterStart: Duration(seconds: 2),
-    );
+BackgroundProcessTool _sockjsServer() => BackgroundProcessTool('node', [
+  'tool/sockjs.js',
+], delayAfterStart: Duration(seconds: 2));
 
 /// Server needed for integration tests and examples.
 late Server _server;

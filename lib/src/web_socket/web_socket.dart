@@ -89,10 +89,12 @@ abstract class WebSocket implements Stream, StreamSink {
   /// Additional headers to be used in setting up the connection can be
   /// specified in [headers]. This only applies to server-side usage. See
   /// `dart:io`'s [WebSocket] for more information.
-  static Future<WebSocket?> connect(Uri uri,
-      {Map<String, dynamic>? headers,
-      Iterable<String>? protocols,
-      TransportPlatform? transportPlatform}) async {
+  static Future<WebSocket?> connect(
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+    TransportPlatform? transportPlatform,
+  }) async {
     // If a transport platform is not explicitly given, fallback to the globally
     // configured platform.
     transportPlatform ??= globalTransportPlatform;
@@ -101,12 +103,19 @@ abstract class WebSocket implements Stream, StreamSink {
       // If transports are mocked, return a mock-aware StreamedRequest instance.
       // This mock-aware instance will be able to decide at the time of dispatch
       // whether or not the mock logic should handle the request.
-      return MockAwareTransportPlatform.newWebSocket(transportPlatform, uri,
-          headers: headers, protocols: protocols);
+      return MockAwareTransportPlatform.newWebSocket(
+        transportPlatform,
+        uri,
+        headers: headers,
+        protocols: protocols,
+      );
     } else if (transportPlatform != null) {
       // Otherwise, return a real instance using the given transport platform.
-      return transportPlatform.newWebSocket(uri,
-          headers: headers, protocols: protocols);
+      return transportPlatform.newWebSocket(
+        uri,
+        headers: headers,
+        protocols: protocols,
+      );
     } else {
       // If transports are not mocked and a transport platform is not available
       // (neither explicitly given nor configured globally), then we cannot

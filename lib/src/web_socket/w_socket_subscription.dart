@@ -31,7 +31,7 @@ class WSocketSubscription<T> implements StreamSubscription<T> {
   StreamSubscription<T> _sub;
 
   WSocketSubscription(this._sub, this._doneHandler, {Function? onCancel})
-      : _onCancel = onCancel;
+    : _onCancel = onCancel;
 
   /// The callback given by the listener to be called when this subscription
   /// is completely done.

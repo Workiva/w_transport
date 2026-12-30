@@ -32,15 +32,19 @@ void runCommonSockJSSuite(List<String> protocolsToTest) {
 
   for (final protocol in protocolsToTest) {
     Future<transport.WebSocket?> connect(Uri uri, String protocol) =>
-        transport.WebSocket.connect(uri,
-            transportPlatform: BrowserTransportPlatformWithSockJS(
-                sockJSNoCredentials: true,
-                sockJSProtocolsWhitelist: [protocol]));
+        transport.WebSocket.connect(
+          uri,
+          transportPlatform: BrowserTransportPlatformWithSockJS(
+            sockJSNoCredentials: true,
+            sockJSProtocolsWhitelist: [protocol],
+          ),
+        );
 
     group('$naming (protocol=$protocol)', () {
       runCommonGlobalWebSocketMonitorIntegrationTests(
-          (Uri uri) => connect(uri, protocol),
-          port: _sockjsPort);
+        (Uri uri) => connect(uri, protocol),
+        port: _sockjsPort,
+      );
 
       var echoUri = IntegrationPaths.echoUri.replace(port: _sockjsPort);
       var fourOhFourUri = IntegrationPaths.fourOhFourUri;

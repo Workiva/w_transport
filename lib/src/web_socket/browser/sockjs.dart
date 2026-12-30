@@ -25,11 +25,13 @@ import 'package:w_transport/src/web_socket/web_socket.dart';
 /// establish a WebSocket-like connection (could be a native WebSocket, could
 /// be XHR-streaming).
 abstract class SockJSWebSocket extends CommonWebSocket implements WebSocket {
-  static Future<WebSocket> connect(Uri uri,
-      {bool debug = false,
-      bool noCredentials = false,
-      List<String>? protocolsWhitelist,
-      Duration? timeout}) async {
+  static Future<WebSocket> connect(
+    Uri uri, {
+    bool debug = false,
+    bool noCredentials = false,
+    List<String>? protocolsWhitelist,
+    Duration? timeout,
+  }) async {
     // This SockJS implementation of WebSocket requires that the sockjs.js file
     // is loaded. We can check for that by checking for the existence of a
     // `SockJS` object on the window.
@@ -37,16 +39,19 @@ abstract class SockJSWebSocket extends CommonWebSocket implements WebSocket {
       throw MissingSockJSException();
     }
 
-    return SockJSWrapperWebSocket.connect(uri,
-        debug: debug,
-        noCredentials: noCredentials,
-        protocolsWhitelist: protocolsWhitelist,
-        timeout: timeout);
+    return SockJSWrapperWebSocket.connect(
+      uri,
+      debug: debug,
+      noCredentials: noCredentials,
+      protocolsWhitelist: protocolsWhitelist,
+      timeout: timeout,
+    );
   }
 }
 
 class MissingSockJSException implements Exception {
   @override
-  String toString() => 'sockjs.js must be loaded: '
+  String toString() =>
+      'sockjs.js must be loaded: '
       'https://github.com/Workiva/sockjs_client_wrapper#usage';
 }

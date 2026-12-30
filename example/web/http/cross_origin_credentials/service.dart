@@ -19,10 +19,12 @@ import 'package:w_transport/w_transport.dart';
 /// URLs for this cross origin credentials example.
 final _authenticationServerUrl = Uri.parse('http://localhost:8024');
 const _pathPrefix = '/http/cross_origin_credentials';
-final _sessionUrl =
-    _authenticationServerUrl.replace(path: '$_pathPrefix/session');
-final _credentialedEndpointUrl =
-    _authenticationServerUrl.replace(path: '$_pathPrefix/credentialed');
+final _sessionUrl = _authenticationServerUrl.replace(
+  path: '$_pathPrefix/session',
+);
+final _credentialedEndpointUrl = _authenticationServerUrl.replace(
+  path: '$_pathPrefix/credentialed',
+);
 
 /// Send a request to the /session endpoint to check authentication status.
 /// Returns true if authenticated, false otherwise.

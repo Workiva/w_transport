@@ -25,16 +25,17 @@ void main() {
 
   group(naming.toString(), () {
     test(
-        'getGlobalWebSocketMonitor() returns correctly from WSocket & WebSocket',
-        () async {
-      final wSocketMonitor = transport.WebSocket.getGlobalEventMonitor();
-      final webSocketMonitor = transport.WebSocket.getGlobalEventMonitor();
+      'getGlobalWebSocketMonitor() returns correctly from WSocket & WebSocket',
+      () async {
+        final wSocketMonitor = transport.WebSocket.getGlobalEventMonitor();
+        final webSocketMonitor = transport.WebSocket.getGlobalEventMonitor();
 
-      expect(wSocketMonitor, isA<transport.GlobalWebSocketMonitor>());
-      expect(webSocketMonitor, isA<transport.GlobalWebSocketMonitor>());
+        expect(wSocketMonitor, isA<transport.GlobalWebSocketMonitor>());
+        expect(webSocketMonitor, isA<transport.GlobalWebSocketMonitor>());
 
-      await wSocketMonitor.close();
-      await webSocketMonitor.close();
-    });
+        await wSocketMonitor.close();
+        await webSocketMonitor.close();
+      },
+    );
   });
 }

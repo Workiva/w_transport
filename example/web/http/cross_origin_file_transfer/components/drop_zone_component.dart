@@ -189,11 +189,13 @@ class DropZoneComponent
 
     return (Dom.div()
       ..modifyProps(addUnconsumedDomProps)
-      ..className = dropZoneClasses.toClassName())((Dom.div()
-      ..className = dropTargetClasses.toClassName()
-      ..onDragOver = enlargeDropTarget
-      ..onDragLeave = shrinkDropTarget
-      ..onDrop = uploadFiles)('Drop Here to Upload'));
+      ..className = dropZoneClasses.toClassName())(
+      (Dom.div()
+        ..className = dropTargetClasses.toClassName()
+        ..onDragOver = enlargeDropTarget
+        ..onDragLeave = shrinkDropTarget
+        ..onDrop = uploadFiles)('Drop Here to Upload'),
+    );
   }
 }
 

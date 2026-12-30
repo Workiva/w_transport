@@ -39,13 +39,11 @@ String _humanizeFileSize(int bytes) {
     size = bytes / _gb;
     unit = 'GB';
   }
-
   // MB
   else if (bytes > _mb) {
     size = bytes / _mb;
     unit = 'MB';
   }
-
   // KB
   else if (bytes > _kb) {
     size = bytes / _kb;
@@ -98,12 +96,15 @@ class DownloadPageComponent
     super.componentDidMount();
 
     remoteFiles = RemoteFiles.connect();
-    fileStreamSubscription = remoteFiles.stream
-        .listen((List<RemoteFileDescription> fileDescriptions) {
+    fileStreamSubscription = remoteFiles.stream.listen((
+      List<RemoteFileDescription> fileDescriptions,
+    ) {
       var stateToSet = newState();
 
-      if (!const ListEquality()
-          .equals(fileDescriptions, state.fileDescriptions)) {
+      if (!const ListEquality().equals(
+        fileDescriptions,
+        state.fileDescriptions,
+      )) {
         stateToSet.fileDescriptions = fileDescriptions;
       }
 
@@ -178,9 +179,8 @@ class DownloadPageComponent
         ..onTransferDone = _removeDownload)(),
       Dom.h3()('Remote Files'),
       Dom.p()(
-        (Dom.span()..className = 'muted d-block')(
-          'Click a file to download it. ',
-        ),
+        (Dom.span()
+          ..className = 'muted d-block')('Click a file to download it. '),
         (Dom.a()
           ..href = '#'
           ..onClick = _deleteAllRemoteFiles)(
@@ -188,9 +188,7 @@ class DownloadPageComponent
         ),
       ),
       _renderErrorMessage(),
-      (Dom.div()..className = 'files clear')(
-        _renderFileDescriptionLinks(),
-      ),
+      (Dom.div()..className = 'files clear')(_renderFileDescriptionLinks()),
     );
   }
 
@@ -207,18 +205,17 @@ class DownloadPageComponent
 
     final fileDescriptionLinks = <ReactElement>[];
     for (var fileDescription in state.fileDescriptions) {
-      fileDescriptionLinks.add((Dom.a()
-        ..key = fileDescription.name
-        ..className = 'file'
-        ..href = '#'
-        ..onClick = _createDownloadFileCallback(fileDescription))(
-        (Dom.div()..className = 'file-name')(
-          fileDescription.name,
+      fileDescriptionLinks.add(
+        (Dom.a()
+          ..key = fileDescription.name
+          ..className = 'file'
+          ..href = '#'
+          ..onClick = _createDownloadFileCallback(fileDescription))(
+          (Dom.div()..className = 'file-name')(fileDescription.name),
+          (Dom.div()
+            ..className = 'file-size')(_humanizeFileSize(fileDescription.size)),
         ),
-        (Dom.div()..className = 'file-size')(
-          _humanizeFileSize(fileDescription.size),
-        ),
-      ));
+      );
     }
 
     return fileDescriptionLinks;

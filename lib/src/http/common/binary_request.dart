@@ -26,10 +26,10 @@ import 'package:w_transport/src/transport_platform.dart';
 abstract class CommonBinaryRequest extends CommonRequest
     implements BinaryRequest {
   CommonBinaryRequest(TransportPlatform? transportPlatform)
-      : super(transportPlatform);
+    : super(transportPlatform);
   // ignore: deprecated_member_use_from_same_package
   CommonBinaryRequest.fromClient(Client wTransportClient, client)
-      : super.fromClient(wTransportClient, client);
+    : super.fromClient(wTransportClient, client);
 
   Uint8List? _body;
 

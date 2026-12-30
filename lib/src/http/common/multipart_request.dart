@@ -62,17 +62,20 @@ abstract class CommonMultipartRequest extends CommonRequest
   Map<String, dynamic> _files = {};
 
   CommonMultipartRequest(TransportPlatform? transportPlatform)
-      : super(transportPlatform);
+    : super(transportPlatform);
   // ignore: deprecated_member_use_from_same_package
   CommonMultipartRequest.fromClient(Client wTransportClient, client)
-      : super.fromClient(wTransportClient, client);
+    : super.fromClient(wTransportClient, client);
 
   static String _generateBoundaryString() {
     const senderPrefix = 'dart-w-transport-boundary-';
-    final boundaryChars =
-        List<int>.generate(_boundaryLength - senderPrefix.length, (_) {
-      return _boundaryChars[_random.nextInt(_boundaryChars.length)];
-    }, growable: false);
+    final boundaryChars = List<int>.generate(
+      _boundaryLength - senderPrefix.length,
+      (_) {
+        return _boundaryChars[_random.nextInt(_boundaryChars.length)];
+      },
+      growable: false,
+    );
     return '$senderPrefix${String.fromCharCodes(boundaryChars)}';
   }
 
@@ -108,13 +111,15 @@ abstract class CommonMultipartRequest extends CommonRequest
   @override
   set contentLength(int? contentLength) {
     throw UnsupportedError(
-        'The content-length of a multipart request cannot be set manually.');
+      'The content-length of a multipart request cannot be set manually.',
+    );
   }
 
   @override
   set contentType(MediaType? contentType) {
     throw UnsupportedError(
-        'The content-type of a multipart request cannot be set manually.');
+      'The content-type of a multipart request cannot be set manually.',
+    );
   }
 
   @override
@@ -124,8 +129,9 @@ abstract class CommonMultipartRequest extends CommonRequest
   @override
   set encoding(Encoding? encoding) {
     throw UnsupportedError(
-        'A multipart request has many individually-encoded parts. An encoding '
-        'cannot be set for the entire request.');
+      'A multipart request has many individually-encoded parts. An encoding '
+      'cannot be set for the entire request.',
+    );
   }
 
   @override
@@ -168,12 +174,14 @@ abstract class CommonMultipartRequest extends CommonRequest
   Future<StreamedHttpBody> finalizeBody([dynamic body]) async {
     if (body != null) {
       throw UnsupportedError(
-          'The body of a Multipart request must be set via `fields` and/or `files`.');
+        'The body of a Multipart request must be set via `fields` and/or `files`.',
+      );
     }
 
     if (fields.isEmpty && files.isEmpty) {
       throw UnsupportedError(
-          'The body of a Multipart request cannot be empty.');
+        'The body of a Multipart request cannot be empty.',
+      );
     }
 
     final controller = StreamController<List<int>>();
@@ -183,8 +191,11 @@ abstract class CommonMultipartRequest extends CommonRequest
 
     Future<Null> writeByteStream(Stream<List<int>> byteStream) {
       final c = Completer<Null>();
-      byteStream.listen(controller.add,
-          onError: controller.addError, onDone: c.complete);
+      byteStream.listen(
+        controller.add,
+        onError: controller.addError,
+        onDone: c.complete,
+      );
       return c.future;
     }
 
@@ -211,8 +222,10 @@ abstract class CommonMultipartRequest extends CommonRequest
       if (bs is Stream<List<int>>) {
         byteStream = bs;
       } else {
-        throw Exception('Expected Multipart file to have a '
-            '`Stream<List<int>> byteStream` property.');
+        throw Exception(
+          'Expected Multipart file to have a '
+          '`Stream<List<int>> byteStream` property.',
+        );
       }
 
       write('$_boundaryHyphens$boundary$_crlf'); // Boundary delimiter.
@@ -227,8 +240,11 @@ abstract class CommonMultipartRequest extends CommonRequest
       controller.close();
     });
 
-    return StreamedHttpBody.fromByteStream(contentType, controller.stream,
-        contentLength: contentLength);
+    return StreamedHttpBody.fromByteStream(
+      contentType,
+      controller.stream,
+      contentLength: contentLength,
+    );
   }
 
   /// Encode [name] in preparation of being included as a filename or field name
@@ -247,7 +263,7 @@ abstract class CommonMultipartRequest extends CommonRequest
 
   String _multipartFieldHeaders(String name, String value) {
     final headers = <String>[
-      'content-disposition: form-data; name="${_encodeName(name)}"'
+      'content-disposition: form-data; name="${_encodeName(name)}"',
     ];
     if (!http_utils.isAsciiOnly(value)) {
       // Field value has non-ASCII-compatible characters, so a content-type

@@ -34,9 +34,9 @@ void main() {
     runJsonRequestSuite(browserTransportPlatform);
 
     test('underlying HttpRequest configuration', () async {
-      final request =
-          transport.JsonRequest(transportPlatform: browserTransportPlatform)
-            ..uri = IntegrationPaths.reflectEndpointUri;
+      final request = transport.JsonRequest(
+        transportPlatform: browserTransportPlatform,
+      )..uri = IntegrationPaths.reflectEndpointUri;
       request.configure((request) async {
         HttpRequest xhr = request as HttpRequest;
         xhr.setRequestHeader('x-configured', 'true');

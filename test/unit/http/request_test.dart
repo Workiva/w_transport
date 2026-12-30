@@ -46,7 +46,7 @@ void main() {
       if (!withBody!) return transport.JsonRequest();
       return transport.JsonRequest()
         ..body = [
-          {'field': 'value'}
+          {'field': 'value'},
         ];
     }
 
@@ -92,45 +92,57 @@ void main() {
         client.newFormRequest(),
         client.newJsonRequest(),
         client.newMultipartRequest()..fields['f1'] = 'v1',
-        client.newRequest()
+        client.newRequest(),
       ];
       for (final orig in clientReqs) {
         final clone = orig.clone()..uri = requestUri;
-        expect(clone.get(), throwsA(predicate((dynamic exception) {
-          return exception is transport.RequestException &&
-              exception.toString().contains('client was closed');
-        })));
+        expect(
+          clone.get(),
+          throwsA(
+            predicate((dynamic exception) {
+              return exception is transport.RequestException &&
+                  exception.toString().contains('client was closed');
+            }),
+          ),
+        );
       }
       client.close();
     });
 
-    test('RetryBackOff.duration (deprecated) should be forwarded to `interval`',
-        () {
-      final interval = Duration(seconds: 10);
+    test(
+      'RetryBackOff.duration (deprecated) should be forwarded to `interval`',
+      () {
+        final interval = Duration(seconds: 10);
 
-      final exponentialBackOff = transport.RetryBackOff.exponential(interval);
-      // ignore: deprecated_member_use_from_same_package
-      expect(exponentialBackOff.duration, equals(interval));
-      // ignore: deprecated_member_use_from_same_package
-      expect(exponentialBackOff.duration, equals(exponentialBackOff.interval));
+        final exponentialBackOff = transport.RetryBackOff.exponential(interval);
+        // ignore: deprecated_member_use_from_same_package
+        expect(exponentialBackOff.duration, equals(interval));
+        // ignore: deprecated_member_use_from_same_package
+        expect(
+          exponentialBackOff.duration,
+          equals(exponentialBackOff.interval),
+        );
 
-      final fixedBackOff = transport.RetryBackOff.fixed(interval);
-      // ignore: deprecated_member_use_from_same_package
-      expect(fixedBackOff.duration, equals(interval));
-      // ignore: deprecated_member_use_from_same_package
-      expect(fixedBackOff.duration, equals(exponentialBackOff.interval));
+        final fixedBackOff = transport.RetryBackOff.fixed(interval);
+        // ignore: deprecated_member_use_from_same_package
+        expect(fixedBackOff.duration, equals(interval));
+        // ignore: deprecated_member_use_from_same_package
+        expect(fixedBackOff.duration, equals(exponentialBackOff.interval));
 
-      final noBackOff = transport.RetryBackOff.none();
-      // ignore: deprecated_member_use_from_same_package
-      expect(noBackOff.duration, isNull);
-      // ignore: deprecated_member_use_from_same_package
-      expect(noBackOff.duration, equals(noBackOff.interval));
-    });
+        final noBackOff = transport.RetryBackOff.none();
+        // ignore: deprecated_member_use_from_same_package
+        expect(noBackOff.duration, isNull);
+        // ignore: deprecated_member_use_from_same_package
+        expect(noBackOff.duration, equals(noBackOff.interval));
+      },
+    );
   });
 }
 
-void _runCommonRequestSuiteFor(String name,
-    transport.BaseRequest Function({bool? withBody}) requestFactory) {
+void _runCommonRequestSuiteFor(
+  String name,
+  transport.BaseRequest Function({bool? withBody}) requestFactory,
+) {
   group(name, () {
     final requestUri = Uri.parse('/mock/request');
     final requestHeaders = <String, String>{'x-custom': 'header'};
@@ -171,8 +183,11 @@ void _runCommonRequestSuiteFor(String name,
     });
 
     test('OPTIONS with headers', () async {
-      MockTransports.http
-          .expect('OPTIONS', requestUri, headers: requestHeaders);
+      MockTransports.http.expect(
+        'OPTIONS',
+        requestUri,
+        headers: requestHeaders,
+      );
       await requestFactory().options(uri: requestUri, headers: requestHeaders);
     });
 
@@ -213,8 +228,11 @@ void _runCommonRequestSuiteFor(String name,
 
     test('custom HTTP method with headers', () async {
       MockTransports.http.expect('COPY', requestUri, headers: requestHeaders);
-      await requestFactory()
-          .send('COPY', uri: requestUri, headers: requestHeaders);
+      await requestFactory().send(
+        'COPY',
+        uri: requestUri,
+        headers: requestHeaders,
+      );
     });
 
     test('DELETE (streamed)', () async {
@@ -261,9 +279,7 @@ void _runCommonRequestSuiteFor(String name,
       expect(requestFactory().get(), throwsStateError);
     });
 
-    test(
-        'URI and data should be accepted as parameters to a request dispatch method',
-        () async {
+    test('URI and data should be accepted as parameters to a request dispatch method', () async {
       final dataCompleter = Completer<String>();
       MockTransports.http.when(requestUri, (FinalizedRequest request) async {
         if (request.body is transport.HttpBody) {
@@ -281,38 +297,48 @@ void _runCommonRequestSuiteFor(String name,
       expect(await dataCompleter.future, isNotEmpty);
     });
 
-    test('headers given to dispatch method should be merged with existing ones',
-        () async {
-      MockTransports.http.expect('GET', requestUri,
-          headers: {'x-one': '1', 'x-two': '2', 'x-three': '3'});
-      final request = requestFactory()
-        ..headers = {'x-one': '1', 'x-two': '0'}
-        ..uri = requestUri;
-      await request.get(headers: {'x-two': '2', 'x-three': '3'});
-    });
-
-    test('request cancellation prior to dispatch should cancel request',
-        () async {
-      final request = requestFactory();
-      request.abort();
-      Future future = request.get(uri: requestUri);
-      expect(future, throwsA(isA<transport.RequestException>()));
-      try {
-        await future;
-        fail('Expected RequestException, but future completed successfully.');
-      } catch (error) {
-        expect(error, isA<transport.RequestException>());
-      }
-      expect(request.isDone, isTrue,
-          reason: 'canceled request should be marked as "done"');
-      expect(request.done, completes,
-          reason:
-              'canceled request should trigger completion of `done` future');
-    });
+    test(
+      'headers given to dispatch method should be merged with existing ones',
+      () async {
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          headers: {'x-one': '1', 'x-two': '2', 'x-three': '3'},
+        );
+        final request = requestFactory()
+          ..headers = {'x-one': '1', 'x-two': '0'}
+          ..uri = requestUri;
+        await request.get(headers: {'x-two': '2', 'x-three': '3'});
+      },
+    );
 
     test(
-        'request cancellation after dispatch but prior to resolution should cancel request',
-        () async {
+      'request cancellation prior to dispatch should cancel request',
+      () async {
+        final request = requestFactory();
+        request.abort();
+        Future future = request.get(uri: requestUri);
+        expect(future, throwsA(isA<transport.RequestException>()));
+        try {
+          await future;
+          fail('Expected RequestException, but future completed successfully.');
+        } catch (error) {
+          expect(error, isA<transport.RequestException>());
+        }
+        expect(
+          request.isDone,
+          isTrue,
+          reason: 'canceled request should be marked as "done"',
+        );
+        expect(
+          request.done,
+          completes,
+          reason: 'canceled request should trigger completion of `done` future',
+        );
+      },
+    );
+
+    test('request cancellation after dispatch but prior to resolution should cancel request', () async {
       final request = requestFactory();
       final future = request.get(uri: requestUri);
       await Future.delayed(Duration(milliseconds: 100));
@@ -324,40 +350,54 @@ void _runCommonRequestSuiteFor(String name,
       } catch (error) {
         expect(error, isA<transport.RequestException>());
       }
-      expect(request.isDone, isTrue,
-          reason: 'canceled request should be marked as "done"');
-      expect(request.done, completes,
-          reason:
-              'canceled request should trigger completion of `done` future');
+      expect(
+        request.isDone,
+        isTrue,
+        reason: 'canceled request should be marked as "done"',
+      );
+      expect(
+        request.done,
+        completes,
+        reason: 'canceled request should trigger completion of `done` future',
+      );
     });
 
-    test('request cancellation after request has succeeded should do nothing',
-        () async {
-      MockTransports.http.expect('GET', requestUri);
-      final request = requestFactory();
-      await request.get(uri: requestUri);
-      request.abort();
-    });
+    test(
+      'request cancellation after request has succeeded should do nothing',
+      () async {
+        MockTransports.http.expect('GET', requestUri);
+        final request = requestFactory();
+        await request.get(uri: requestUri);
+        request.abort();
+      },
+    );
 
-    test('request cancellation after request has failed should do nothing',
-        () async {
-      MockTransports.http.expect('GET', requestUri, failWith: Exception());
-      final request = requestFactory();
-      final future = request.get(uri: requestUri);
-      expect(future, throwsA(isA<transport.RequestException>()));
-      try {
-        await future;
-      } catch (_) {}
-      request.abort();
-    });
+    test(
+      'request cancellation after request has failed should do nothing',
+      () async {
+        MockTransports.http.expect('GET', requestUri, failWith: Exception());
+        final request = requestFactory();
+        final future = request.get(uri: requestUri);
+        expect(future, throwsA(isA<transport.RequestException>()));
+        try {
+          await future;
+        } catch (_) {}
+        request.abort();
+      },
+    );
 
     test('request cancellation should accept a custom error', () async {
       final request = requestFactory();
       request.abort(Exception('custom error'));
-      expect(request.get(uri: requestUri), throwsA(predicate((dynamic error) {
-        return error is transport.RequestException &&
-            error.toString().contains('custom error');
-      })));
+      expect(
+        request.get(uri: requestUri),
+        throwsA(
+          predicate((dynamic error) {
+            return error is transport.RequestException &&
+                error.toString().contains('custom error');
+          }),
+        ),
+      );
     });
 
     test('request cancellation should do nothing if already called', () async {
@@ -366,8 +406,10 @@ void _runCommonRequestSuiteFor(String name,
       expect(() {
         request.abort();
       }, returnsNormally);
-      expect(request.get(uri: requestUri),
-          throwsA(isA<transport.RequestException>()));
+      expect(
+        request.get(uri: requestUri),
+        throwsA(isA<transport.RequestException>()),
+      );
     });
 
     test('request cancellations should not be retried', () async {
@@ -378,25 +420,37 @@ void _runCommonRequestSuiteFor(String name,
       final future = request.get(uri: requestUri);
       await Future.delayed(Duration(milliseconds: 100));
       request.abort();
-      expect(future, throwsA(predicate((dynamic error) {
-        return error is transport.RequestException &&
-            error.request?.autoRetry.numAttempts == 1;
-      })));
+      expect(
+        future,
+        throwsA(
+          predicate((dynamic error) {
+            return error is transport.RequestException &&
+                error.request?.autoRetry.numAttempts == 1;
+          }),
+        ),
+      );
     });
 
     test('should wrap an unexpected exception in RequestException', () async {
       final request = requestFactory();
       MockTransports.http.causeFailureOnOpen(request);
-      expect(request.get(uri: requestUri),
-          throwsA(isA<transport.RequestException>()));
+      expect(
+        request.get(uri: requestUri),
+        throwsA(isA<transport.RequestException>()),
+      );
     });
 
     test('should throw if status code is non-200', () async {
-      MockTransports.http.expect('GET', requestUri,
-          respondWith: MockResponse.internalServerError());
+      MockTransports.http.expect(
+        'GET',
+        requestUri,
+        respondWith: MockResponse.internalServerError(),
+      );
       final request = requestFactory();
-      expect(request.get(uri: requestUri),
-          throwsA(isA<transport.RequestException>()));
+      expect(
+        request.get(uri: requestUri),
+        throwsA(isA<transport.RequestException>()),
+      );
     });
 
     test('headers should be unmodifiable once sent', () async {
@@ -446,8 +500,11 @@ void _runCommonRequestSuiteFor(String name,
     });
 
     test('isDone should be true after failure', () async {
-      MockTransports.http
-          .expect('GET', requestUri, respondWith: MockResponse.notFound());
+      MockTransports.http.expect(
+        'GET',
+        requestUri,
+        respondWith: MockResponse.notFound(),
+      );
       final request = requestFactory();
       final future = request.get(uri: requestUri);
       expect(future, throwsA(isA<transport.RequestException>()));
@@ -474,8 +531,11 @@ void _runCommonRequestSuiteFor(String name,
     });
 
     test('requestInterceptor allows async modification of request', () async {
-      MockTransports.http
-          .expect('GET', requestUri, headers: {'x-intercepted': 'true'});
+      MockTransports.http.expect(
+        'GET',
+        requestUri,
+        headers: {'x-intercepted': 'true'},
+      );
       final request = requestFactory();
       request.requestInterceptor = (transport.BaseRequest request) async {
         request.headers['x-intercepted'] = 'true';
@@ -483,9 +543,7 @@ void _runCommonRequestSuiteFor(String name,
       await request.get(uri: requestUri);
     });
 
-    test(
-        'if requestInterceptor throws, the request should fail with that exception',
-        () async {
+    test('if requestInterceptor throws, the request should fail with that exception', () async {
       final request = requestFactory();
       final exception = Exception('interceptor failure');
 
@@ -495,25 +553,27 @@ void _runCommonRequestSuiteFor(String name,
       expect(request.get(uri: Uri.parse('/test')), throwsA(equals(exception)));
     });
 
-    test('setting requestInterceptor throws if request has been sent',
-        () async {
-      MockTransports.http.expect('GET', requestUri);
-      final request = requestFactory();
-      await request.get(uri: requestUri);
-      expect(() {
-        request.requestInterceptor = (request) async {};
-      }, throwsStateError);
-    });
+    test(
+      'setting requestInterceptor throws if request has been sent',
+      () async {
+        MockTransports.http.expect('GET', requestUri);
+        final request = requestFactory();
+        await request.get(uri: requestUri);
+        expect(() {
+          request.requestInterceptor = (request) async {};
+        }, throwsStateError);
+      },
+    );
 
     test('responseInterceptor gets FinalizedRequest', () async {
       MockTransports.http.expect('GET', requestUri);
       final request = requestFactory();
       request.responseInterceptor =
           (FinalizedRequest request, response, [exception]) async {
-        expect(request.method, equals('GET'));
-        expect(request.uri, equals(requestUri));
-        return response;
-      };
+            expect(request.method, equals('GET'));
+            expect(request.uri, equals(requestUri));
+            return response;
+          };
       await request.get(uri: requestUri);
     });
 
@@ -523,39 +583,48 @@ void _runCommonRequestSuiteFor(String name,
       final request = requestFactory();
       request.responseInterceptor =
           (request, transport.BaseResponse? response, [exception]) async {
-        expect(response, isA<transport.Response>());
-        final standardResponse = response! as transport.Response;
-        expect(standardResponse.body.asString(), equals('original'));
-        return standardResponse;
-      };
+            expect(response, isA<transport.Response>());
+            final standardResponse = response! as transport.Response;
+            expect(standardResponse.body.asString(), equals('original'));
+            return standardResponse;
+          };
       await request.get(uri: requestUri);
     });
 
-    test('responseInterceptor gets no RequestException on successful request',
-        () async {
-      MockTransports.http.expect('GET', requestUri);
-      final request = requestFactory();
-      request.responseInterceptor = (request, response, [exception]) async {
-        expect(exception, isNull);
-        return response;
-      };
-      await request.get(uri: requestUri);
-    });
+    test(
+      'responseInterceptor gets no RequestException on successful request',
+      () async {
+        MockTransports.http.expect('GET', requestUri);
+        final request = requestFactory();
+        request.responseInterceptor = (request, response, [exception]) async {
+          expect(exception, isNull);
+          return response;
+        };
+        await request.get(uri: requestUri);
+      },
+    );
 
-    test('responseInterceptor gets RequestException on failed request',
-        () async {
-      MockTransports.http
-          .expect('GET', requestUri, failWith: Exception('mock failure'));
-      final request = requestFactory();
-      request.responseInterceptor =
-          (request, response, [transport.RequestException? exception]) async {
-        expect(exception, isNotNull);
-        expect(exception.toString(), contains('mock failure'));
-        return MockResponse.ok();
-      };
-      expect(request.get(uri: requestUri),
-          throwsA(isA<transport.RequestException>()));
-    });
+    test(
+      'responseInterceptor gets RequestException on failed request',
+      () async {
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          failWith: Exception('mock failure'),
+        );
+        final request = requestFactory();
+        request.responseInterceptor =
+            (request, response, [transport.RequestException? exception]) async {
+              expect(exception, isNotNull);
+              expect(exception.toString(), contains('mock failure'));
+              return MockResponse.ok();
+            };
+        expect(
+          request.get(uri: requestUri),
+          throwsA(isA<transport.RequestException>()),
+        );
+      },
+    );
 
     test('responseInterceptor allows replacement of BaseResponse', () async {
       final mockResponse = MockResponse.ok(body: 'original');
@@ -563,51 +632,65 @@ void _runCommonRequestSuiteFor(String name,
       final request = requestFactory();
       request.responseInterceptor =
           (request, transport.BaseResponse? response, [exception]) async {
-        return transport.Response.fromString(response!.status,
-            response.statusText, response.headers, 'modified');
-      };
+            return transport.Response.fromString(
+              response!.status,
+              response.statusText,
+              response.headers,
+              'modified',
+            );
+          };
       final response = await request.get(uri: requestUri);
       expect(response.body.asString(), equals('modified'));
     });
 
-    test(
-        'if responseInterceptor throws, the error should be wrapped in a RequestException',
-        () async {
+    test('if responseInterceptor throws, the error should be wrapped in a RequestException', () async {
       MockTransports.http.expect('GET', requestUri);
       final request = requestFactory();
       request.responseInterceptor = (request, response, [exception]) async {
         throw Exception('interceptor failure');
       };
-      expect(request.get(uri: requestUri), throwsA(predicate((dynamic error) {
-        return error is transport.RequestException &&
-            error.toString().contains('interceptor failure');
-      })));
-    });
-
-    test('setting responseInterceptor throws if request has been sent',
-        () async {
-      MockTransports.http.expect('GET', requestUri);
-      final request = requestFactory();
-      await request.get(uri: requestUri);
-      expect(() {
-        request.responseInterceptor =
-            (request, response, [exception]) async => MockResponse.ok();
-      }, throwsStateError);
+      expect(
+        request.get(uri: requestUri),
+        throwsA(
+          predicate((dynamic error) {
+            return error is transport.RequestException &&
+                error.toString().contains('interceptor failure');
+          }),
+        ),
+      );
     });
 
     test(
-        'should not double-wrap exception when applying responseInterceptor after failure',
-        () async {
+      'setting responseInterceptor throws if request has been sent',
+      () async {
+        MockTransports.http.expect('GET', requestUri);
+        final request = requestFactory();
+        await request.get(uri: requestUri);
+        expect(() {
+          request.responseInterceptor = (
+            request,
+            response, [
+            exception,
+          ]) async => MockResponse.ok();
+        }, throwsStateError);
+      },
+    );
+
+    test('should not double-wrap exception when applying responseInterceptor after failure', () async {
       final error = Error();
       MockTransports.http.expect('GET', requestUri, failWith: error);
       final request = requestFactory();
-      request.responseInterceptor =
-          (request, response, [exception]) async => response;
-      expect(request.get(uri: requestUri),
-          throwsA(predicate((dynamic exception) {
-        return exception is transport.RequestException &&
-            identical(exception.error, error);
-      })));
+      request.responseInterceptor = (request, response, [exception]) async =>
+          response;
+      expect(
+        request.get(uri: requestUri),
+        throwsA(
+          predicate((dynamic exception) {
+            return exception is transport.RequestException &&
+                identical(exception.error, error);
+          }),
+        ),
+      );
     });
 
     test('timeoutThreshold is not enforced if not set', () async {
@@ -619,49 +702,61 @@ void _runCommonRequestSuiteFor(String name,
       await future;
     });
 
-    test('timeoutThreshold does nothing if request completes in time',
-        () async {
-      final request = requestFactory()
-        ..timeoutThreshold = Duration(milliseconds: 500);
-      final future = request.get(uri: requestUri);
-      await Future.delayed(Duration(milliseconds: 250));
-      // ignore: deprecated_member_use_from_same_package
-      MockTransports.http.completeRequest(request);
-      await future;
-    });
+    test(
+      'timeoutThreshold does nothing if request completes in time',
+      () async {
+        final request = requestFactory()
+          ..timeoutThreshold = Duration(milliseconds: 500);
+        final future = request.get(uri: requestUri);
+        await Future.delayed(Duration(milliseconds: 250));
+        // ignore: deprecated_member_use_from_same_package
+        MockTransports.http.completeRequest(request);
+        await future;
+      },
+    );
 
     test('timeoutThreshold cancels the request if exceeded', () async {
       final request = requestFactory()
         ..timeoutThreshold = Duration(milliseconds: 500);
-      expect(request.get(uri: requestUri), throwsA(predicate((dynamic error) {
-        return error is transport.RequestException &&
-            error.error is TimeoutException;
-      })));
+      expect(
+        request.get(uri: requestUri),
+        throwsA(
+          predicate((dynamic error) {
+            return error is transport.RequestException &&
+                error.error is TimeoutException;
+          }),
+        ),
+      );
     });
 
-    test(
-        'timeoutThreshold cancels the request if exceeded but not if it has already been canceled',
-        () async {
+    test('timeoutThreshold cancels the request if exceeded but not if it has already been canceled', () async {
       final request = requestFactory()
         ..timeoutThreshold = Duration(milliseconds: 500);
       final future = request.get(uri: requestUri);
       await Future.delayed(Duration(milliseconds: 250));
       request.abort();
-      expect(future, throwsA(predicate((dynamic error) {
-        return error is transport.RequestException &&
-            error.error is! TimeoutException;
-      })));
+      expect(
+        future,
+        throwsA(
+          predicate((dynamic error) {
+            return error is transport.RequestException &&
+                error.error is! TimeoutException;
+          }),
+        ),
+      );
     });
 
-    test('configure() should throw if called after request has been sent',
-        () async {
-      MockTransports.http.expect('GET', requestUri);
-      final request = requestFactory();
-      await request.get(uri: requestUri);
-      expect(() {
-        request.configure((_) {});
-      }, throwsStateError);
-    });
+    test(
+      'configure() should throw if called after request has been sent',
+      () async {
+        MockTransports.http.expect('GET', requestUri);
+        final request = requestFactory();
+        await request.get(uri: requestUri);
+        expect(() {
+          request.configure((_) {});
+        }, throwsStateError);
+      },
+    );
 
     test('toString()', () async {
       MockTransports.http.expect('GET', requestUri);
@@ -674,8 +769,10 @@ void _runCommonRequestSuiteFor(String name,
   });
 }
 
-void _runAutoRetryTestSuiteFor(String name,
-    transport.BaseRequest Function({bool? withBody}) requestFactory) {
+void _runAutoRetryTestSuiteFor(
+  String name,
+  transport.BaseRequest Function({bool? withBody}) requestFactory,
+) {
   group(name, () {
     final requestUri = Uri.parse('/mock/request');
 
@@ -691,9 +788,10 @@ void _runAutoRetryTestSuiteFor(String name,
     test('clone()', () {
       Future<Null> reqInt(transport.BaseRequest request) async {}
       Future<transport.BaseResponse?> respInt(
-              FinalizedRequest request, transport.BaseResponse? response,
-              [transport.RequestException? exception]) async =>
-          response;
+        FinalizedRequest request,
+        transport.BaseResponse? response, [
+        transport.RequestException? exception,
+      ]) async => response;
 
       final headers = <String, String>{'x-custom': 'header'};
       const tt = Duration(seconds: 10);
@@ -725,11 +823,16 @@ void _runAutoRetryTestSuiteFor(String name,
 
     group('retry', () {
       test('disabled', () async {
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         final request = requestFactory();
-        expect(request.get(uri: requestUri),
-            throwsA(isA<transport.RequestException>()));
+        expect(
+          request.get(uri: requestUri),
+          throwsA(isA<transport.RequestException>()),
+        );
         await request.done;
         expect(request.autoRetry.numAttempts, equals(1));
         expect(request.autoRetry.failures.length, equals(1));
@@ -750,8 +853,11 @@ void _runAutoRetryTestSuiteFor(String name,
 
       test('1 successful retry', () async {
         // 1st request = 500, 2nd request = 200
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('GET', requestUri);
 
         final request = requestFactory();
@@ -766,10 +872,16 @@ void _runAutoRetryTestSuiteFor(String name,
 
       test('1 failed retry, 1 successful retry', () async {
         // 1st two requests = 500, 3rd request = 200
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('GET', requestUri);
 
         final request = requestFactory();
@@ -784,20 +896,31 @@ void _runAutoRetryTestSuiteFor(String name,
 
       test('maximum retries exceeded', () async {
         // All 3 requests 500
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
 
         final request = requestFactory();
         request.autoRetry
           ..enabled = true
           ..maxRetries = 2;
 
-        expect(request.get(uri: requestUri),
-            throwsA(isA<transport.RequestException>()));
+        expect(
+          request.get(uri: requestUri),
+          throwsA(isA<transport.RequestException>()),
+        );
         await request.done;
         expect(request.autoRetry.numAttempts, equals(3));
         expect(request.autoRetry.failures.length, equals(3));
@@ -805,18 +928,26 @@ void _runAutoRetryTestSuiteFor(String name,
 
       test('1 failed retry that is not eligible for retry', () async {
         // 1st request = 500, 2nd request = 404, no 3rd request because 404
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse.notFound());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.notFound(),
+        );
 
         final request = requestFactory();
         request.autoRetry
           ..enabled = true
           ..maxRetries = 2;
 
-        expect(request.get(uri: requestUri),
-            throwsA(isA<transport.RequestException>()));
+        expect(
+          request.get(uri: requestUri),
+          throwsA(isA<transport.RequestException>()),
+        );
         await request.done;
         expect(request.autoRetry.numAttempts, equals(2));
         expect(request.autoRetry.failures.length, equals(2));
@@ -824,63 +955,85 @@ void _runAutoRetryTestSuiteFor(String name,
 
       test('request ineligible for retry due to HTTP method', () async {
         // 1st request = POST, so no retry
-        MockTransports.http.expect('POST', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'POST',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
 
         final request = requestFactory();
         request.autoRetry
           ..enabled = true
           ..maxRetries = 2;
 
-        expect(request.post(uri: requestUri),
-            throwsA(isA<transport.RequestException>()));
+        expect(
+          request.post(uri: requestUri),
+          throwsA(isA<transport.RequestException>()),
+        );
         await request.done;
         expect(request.autoRetry.numAttempts, equals(1));
         expect(request.autoRetry.failures.length, equals(1));
       });
 
-      test('request ineligible for retry due to response status code',
-          () async {
-        // 1st request = 404, so no retry
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse.notFound());
+      test(
+        'request ineligible for retry due to response status code',
+        () async {
+          // 1st request = 404, so no retry
+          MockTransports.http.expect(
+            'GET',
+            requestUri,
+            respondWith: MockResponse.notFound(),
+          );
 
-        final request = requestFactory();
-        request.autoRetry
-          ..enabled = true
-          ..maxRetries = 2;
+          final request = requestFactory();
+          request.autoRetry
+            ..enabled = true
+            ..maxRetries = 2;
 
-        expect(request.get(uri: requestUri),
-            throwsA(isA<transport.RequestException>()));
-        await request.done;
-        expect(request.autoRetry.numAttempts, equals(1));
-        expect(request.autoRetry.failures.length, equals(1));
-      });
+          expect(
+            request.get(uri: requestUri),
+            throwsA(isA<transport.RequestException>()),
+          );
+          await request.done;
+          expect(request.autoRetry.numAttempts, equals(1));
+          expect(request.autoRetry.failures.length, equals(1));
+        },
+      );
 
       test('request ineligible for retry due to custom test', () async {
         // 1st request has a header that tells our custom test to not retry
-        MockTransports.http.expect('GET', requestUri,
-            respondWith:
-                MockResponse.internalServerError(headers: {'x-retry': 'no'}));
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(
+            headers: {'x-retry': 'no'},
+          ),
+        );
 
         final request = requestFactory();
         request.autoRetry
           ..enabled = true
           ..maxRetries = 2
-          ..test =
-              (request, transport.BaseResponse? response, willRetry) async =>
-                  response!.headers['x-retry'] == 'yes';
+          ..test = (
+            request,
+            transport.BaseResponse? response,
+            willRetry,
+          ) async => response!.headers['x-retry'] == 'yes';
 
-        expect(request.get(uri: requestUri),
-            throwsA(isA<transport.RequestException>()));
+        expect(
+          request.get(uri: requestUri),
+          throwsA(isA<transport.RequestException>()),
+        );
         await request.done;
         expect(request.autoRetry.numAttempts, equals(1));
         expect(request.autoRetry.failures.length, equals(1));
       });
 
       test('retries only 500, 502, 503, 504 by default', () async {
-        Future<Null> expectNumRetries(int num,
-            {bool shouldSucceed = true}) async {
+        Future<Null> expectNumRetries(
+          int num, {
+          bool shouldSucceed = true,
+        }) async {
           final request = requestFactory();
           request.autoRetry
             ..enabled = true
@@ -889,41 +1042,61 @@ void _runAutoRetryTestSuiteFor(String name,
           if (shouldSucceed) {
             await request.get(uri: requestUri);
           } else {
-            expect(request.get(uri: requestUri),
-                throwsA(isA<transport.RequestException>()));
+            expect(
+              request.get(uri: requestUri),
+              throwsA(isA<transport.RequestException>()),
+            );
           }
           await request.done;
           expect(request.autoRetry.numAttempts, equals(num + 1));
         }
 
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse(500));
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse(500),
+        );
         MockTransports.http.expect('GET', requestUri);
         await expectNumRetries(1);
 
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse(502));
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse(502),
+        );
         MockTransports.http.expect('GET', requestUri);
         await expectNumRetries(1);
 
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse(503));
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse(503),
+        );
         MockTransports.http.expect('GET', requestUri);
         await expectNumRetries(1);
 
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse(504));
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse(504),
+        );
         MockTransports.http.expect('GET', requestUri);
         await expectNumRetries(1);
 
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse(404));
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse(404),
+        );
         await expectNumRetries(0, shouldSucceed: false);
       });
 
       test('retries only GET, HEAD, OPTIONS by default', () async {
-        Future<Null> expectNumRetries(String method, int num,
-            {bool shouldSucceed = true}) async {
+        Future<Null> expectNumRetries(
+          String method,
+          int num, {
+          bool shouldSucceed = true,
+        }) async {
           final request = requestFactory();
           request.autoRetry
             ..enabled = true
@@ -932,50 +1105,76 @@ void _runAutoRetryTestSuiteFor(String name,
           if (shouldSucceed) {
             await request.send(method, uri: requestUri);
           } else {
-            expect(request.send(method, uri: requestUri),
-                throwsA(isA<transport.RequestException>()));
+            expect(
+              request.send(method, uri: requestUri),
+              throwsA(isA<transport.RequestException>()),
+            );
           }
 
           await request.done;
           expect(request.autoRetry.numAttempts, equals(num + 1));
         }
 
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('GET', requestUri);
         await expectNumRetries('GET', 1);
 
-        MockTransports.http.expect('HEAD', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'HEAD',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('HEAD', requestUri);
         await expectNumRetries('HEAD', 1);
 
-        MockTransports.http.expect('OPTIONS', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'OPTIONS',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('OPTIONS', requestUri);
         await expectNumRetries('OPTIONS', 1);
 
-        MockTransports.http.expect('DELETE', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'DELETE',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         await expectNumRetries('DELETE', 0, shouldSucceed: false);
 
-        MockTransports.http.expect('PATCH', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'PATCH',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         await expectNumRetries('PATCH', 0, shouldSucceed: false);
 
-        MockTransports.http.expect('POST', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'POST',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         await expectNumRetries('POST', 0, shouldSucceed: false);
 
-        MockTransports.http.expect('PUT', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'PUT',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         await expectNumRetries('PUT', 0, shouldSucceed: false);
       });
 
       test('custom status code', () async {
         // 1st request = 408 (request timeout), 2nd request = 200
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse(408));
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse(408),
+        );
         MockTransports.http.expect('GET', requestUri);
 
         final request = requestFactory();
@@ -991,8 +1190,11 @@ void _runAutoRetryTestSuiteFor(String name,
 
       test('custom HTTP method', () async {
         // 1st request = DELETE 500, 2nd request = 200
-        MockTransports.http.expect('DELETE', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'DELETE',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('DELETE', requestUri);
 
         final request = requestFactory();
@@ -1008,8 +1210,11 @@ void _runAutoRetryTestSuiteFor(String name,
 
       test('custom retry eligibility test', () async {
         // 1st request = 500, 2nd request = 200
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('GET', requestUri);
 
         final request = requestFactory();
@@ -1023,52 +1228,65 @@ void _runAutoRetryTestSuiteFor(String name,
         expect(request.autoRetry.failures.length, equals(1));
       });
 
-      test('custom retry eligibility test defers to rest of configuration',
-          () async {
-        // 1st request = 404
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse.notFound());
+      test(
+        'custom retry eligibility test defers to rest of configuration',
+        () async {
+          // 1st request = 404
+          MockTransports.http.expect(
+            'GET',
+            requestUri,
+            respondWith: MockResponse.notFound(),
+          );
 
-        final request = requestFactory();
-        request.autoRetry
-          ..enabled = true
-          ..maxRetries = 2
-          ..test = (request, response, willRetry) async => willRetry;
+          final request = requestFactory();
+          request.autoRetry
+            ..enabled = true
+            ..maxRetries = 2
+            ..test = (request, response, willRetry) async => willRetry;
 
-        expect(request.get(uri: requestUri),
-            throwsA(isA<transport.RequestException>()));
-        await request.done;
-        expect(request.autoRetry.numAttempts, equals(1));
-        expect(request.autoRetry.failures.length, equals(1));
-      });
+          expect(
+            request.get(uri: requestUri),
+            throwsA(isA<transport.RequestException>()),
+          );
+          await request.done;
+          expect(request.autoRetry.numAttempts, equals(1));
+          expect(request.autoRetry.failures.length, equals(1));
+        },
+      );
 
       test(
-          'request cancellation during a retry attempt should cancel the retry',
-          () async {
-        // 1st request = 500, 2nd request hangs indefinitely
-        int c = 0;
-        MockTransports.http.when(requestUri, (request) async {
-          if (++c == 1) {
-            return MockResponse.internalServerError();
-          } else {
-            await Future.delayed(Duration(seconds: 10));
-            return MockResponse.ok();
-          }
-        }, method: 'GET');
+        'request cancellation during a retry attempt should cancel the retry',
+        () async {
+          // 1st request = 500, 2nd request hangs indefinitely
+          int c = 0;
+          MockTransports.http.when(requestUri, (request) async {
+            if (++c == 1) {
+              return MockResponse.internalServerError();
+            } else {
+              await Future.delayed(Duration(seconds: 10));
+              return MockResponse.ok();
+            }
+          }, method: 'GET');
 
-        final request = requestFactory();
-        request.autoRetry
-          ..enabled = true
-          ..maxRetries = 2;
+          final request = requestFactory();
+          request.autoRetry
+            ..enabled = true
+            ..maxRetries = 2;
 
-        final future = request.get(uri: requestUri);
-        await Future.delayed(Duration(milliseconds: 500));
-        request.abort();
-        expect(future, throwsA(predicate((dynamic exception) {
-          return exception is transport.RequestException &&
-              exception.toString().contains('Request canceled');
-        })));
-      });
+          final future = request.get(uri: requestUri);
+          await Future.delayed(Duration(milliseconds: 500));
+          request.abort();
+          expect(
+            future,
+            throwsA(
+              predicate((dynamic exception) {
+                return exception is transport.RequestException &&
+                    exception.toString().contains('Request canceled');
+              }),
+            ),
+          );
+        },
+      );
 
       test('request timeout should be retried by default', () async {
         // 1st request = hangs until timeout, 2nd request succeeds
@@ -1091,29 +1309,30 @@ void _runAutoRetryTestSuiteFor(String name,
       });
 
       test(
-          'request timeout should be retried by default increaseTimeoutOnRetry',
-          () async {
-        // 1st and 2nd request = hangs until timeout, 3nd request succeeds
-        int c = 0;
-        MockTransports.http.when(requestUri, (request) async {
-          if (++c <= 2) {
-            await Future.delayed(Duration(seconds: 1));
-          }
-          // The timeout should be 75ms by now, so even with this delay, should succeed.
-          await Future.delayed(Duration(milliseconds: 60));
-          return MockResponse.ok();
-        }, method: 'GET');
+        'request timeout should be retried by default increaseTimeoutOnRetry',
+        () async {
+          // 1st and 2nd request = hangs until timeout, 3nd request succeeds
+          int c = 0;
+          MockTransports.http.when(requestUri, (request) async {
+            if (++c <= 2) {
+              await Future.delayed(Duration(seconds: 1));
+            }
+            // The timeout should be 75ms by now, so even with this delay, should succeed.
+            await Future.delayed(Duration(milliseconds: 60));
+            return MockResponse.ok();
+          }, method: 'GET');
 
-        final request = requestFactory();
-        request.timeoutThreshold = Duration(milliseconds: 25);
-        request.autoRetry
-          ..enabled = true
-          ..maxRetries = 2
-          ..increaseTimeoutOnRetry = true;
+          final request = requestFactory();
+          request.timeoutThreshold = Duration(milliseconds: 25);
+          request.autoRetry
+            ..enabled = true
+            ..maxRetries = 2
+            ..increaseTimeoutOnRetry = true;
 
-        await request.get(uri: requestUri);
-        expect(request.autoRetry.numAttempts, equals(3));
-      });
+          await request.get(uri: requestUri);
+          expect(request.autoRetry.numAttempts, equals(3));
+        },
+      );
 
       test('request timeout should not be retried if disabled', () async {
         // 1st request = hangs until timeout
@@ -1141,12 +1360,21 @@ void _runAutoRetryTestSuiteFor(String name,
       });
 
       test('no retry back-off by default', () async {
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('GET', requestUri);
 
         final request = requestFactory();
@@ -1164,20 +1392,31 @@ void _runAutoRetryTestSuiteFor(String name,
       });
 
       test('fixed retry back-off', () async {
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('GET', requestUri);
 
         final request = requestFactory();
         request.autoRetry
           ..enabled = true
           ..maxRetries = 3
-          ..backOff = transport.RetryBackOff.fixed(Duration(milliseconds: 50),
-              withJitter: false);
+          ..backOff = transport.RetryBackOff.fixed(
+            Duration(milliseconds: 50),
+            withJitter: false,
+          );
 
         // ignore: unawaited_futures
         request.get(uri: requestUri);
@@ -1197,20 +1436,31 @@ void _runAutoRetryTestSuiteFor(String name,
       });
 
       test('fixed retry back-off with jitter', () async {
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('GET', requestUri);
 
         final request = requestFactory();
         request.autoRetry
           ..enabled = true
           ..maxRetries = 3
-          ..backOff = transport.RetryBackOff.fixed(Duration(milliseconds: 15),
-              withJitter: true);
+          ..backOff = transport.RetryBackOff.fixed(
+            Duration(milliseconds: 15),
+            withJitter: true,
+          );
         // ignore: unawaited_futures
         request.get(uri: requestUri);
 
@@ -1223,12 +1473,21 @@ void _runAutoRetryTestSuiteFor(String name,
       });
 
       test('exponential retry back-off', () async {
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('GET', requestUri);
 
         final request = requestFactory();
@@ -1236,8 +1495,9 @@ void _runAutoRetryTestSuiteFor(String name,
           ..enabled = true
           ..maxRetries = 3
           ..backOff = transport.RetryBackOff.exponential(
-              Duration(milliseconds: 25),
-              withJitter: false);
+            Duration(milliseconds: 25),
+            withJitter: false,
+          );
 
         // ignore: unawaited_futures
         request.get(uri: requestUri);
@@ -1257,12 +1517,21 @@ void _runAutoRetryTestSuiteFor(String name,
       });
 
       test('exponential retry back-off with jitter', () async {
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
-        MockTransports.http.expect('GET', requestUri,
-            respondWith: MockResponse.internalServerError());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.internalServerError(),
+        );
         MockTransports.http.expect('GET', requestUri);
 
         final request = requestFactory();
@@ -1270,8 +1539,9 @@ void _runAutoRetryTestSuiteFor(String name,
           ..enabled = true
           ..maxRetries = 3
           ..backOff = transport.RetryBackOff.exponential(
-              Duration(milliseconds: 25),
-              withJitter: true);
+            Duration(milliseconds: 25),
+            withJitter: true,
+          );
 
         // ignore: unawaited_futures
         request.get(uri: requestUri);
@@ -1311,25 +1581,38 @@ void _runAutoRetryTestSuiteFor(String name,
           ..maxRetries = 4
           ..test = (request, response, willRetry) async => true;
 
-        expect(request.get(uri: requestUri),
-            throwsA(predicate((transport.RequestException reqEx) {
-          expect(reqEx.toString(), contains('Attempt #1: 400 BAD REQUEST'));
-          expect(reqEx.toString(), contains('Attempt #2: 403 FORBIDDEN'));
-          expect(reqEx.toString(),
-              contains('Attempt #3: 500 INTERNAL SERVER ERROR'));
-          expect(
-              reqEx.toString(),
-              contains(
-                  'Attempt #4: (TimeoutException after 0:00:00.100000: Request took too long to complete.)'));
-          expect(reqEx.toString(),
-              contains('Attempt #5: (Exception: Unexpected failure.)'));
-          return true;
-        })));
+        expect(
+          request.get(uri: requestUri),
+          throwsA(
+            predicate((transport.RequestException reqEx) {
+              expect(reqEx.toString(), contains('Attempt #1: 400 BAD REQUEST'));
+              expect(reqEx.toString(), contains('Attempt #2: 403 FORBIDDEN'));
+              expect(
+                reqEx.toString(),
+                contains('Attempt #3: 500 INTERNAL SERVER ERROR'),
+              );
+              expect(
+                reqEx.toString(),
+                contains(
+                  'Attempt #4: (TimeoutException after 0:00:00.100000: Request took too long to complete.)',
+                ),
+              );
+              expect(
+                reqEx.toString(),
+                contains('Attempt #5: (Exception: Unexpected failure.)'),
+              );
+              return true;
+            }),
+          ),
+        );
       });
 
       test('manual retry()', () async {
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse.badRequest());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.badRequest(),
+        );
         MockTransports.http.expect('GET', requestUri);
         final request = requestFactory();
         // await request.get(uri: requestUri);
@@ -1347,8 +1630,10 @@ void _runAutoRetryTestSuiteFor(String name,
       });
 
       test('manual retry() throws if not yet complete', () async {
-        MockTransports.http.when(requestUri,
-            (request) => Completer<transport.BaseResponse>().future);
+        MockTransports.http.when(
+          requestUri,
+          (request) => Completer<transport.BaseResponse>().future,
+        );
         final request = requestFactory();
         // ignore: unawaited_futures
         request.get(uri: requestUri);
@@ -1364,8 +1649,11 @@ void _runAutoRetryTestSuiteFor(String name,
       });
 
       test('manual streamRetry()', () async {
-        MockTransports.http
-            .expect('GET', requestUri, respondWith: MockResponse.badRequest());
+        MockTransports.http.expect(
+          'GET',
+          requestUri,
+          respondWith: MockResponse.badRequest(),
+        );
         MockTransports.http.expect('GET', requestUri);
         final request = requestFactory();
         try {
@@ -1382,8 +1670,10 @@ void _runAutoRetryTestSuiteFor(String name,
       });
 
       test('manual streamRetry() throws if not yet complete', () async {
-        MockTransports.http.when(requestUri,
-            (request) => Completer<transport.BaseResponse>().future);
+        MockTransports.http.when(
+          requestUri,
+          (request) => Completer<transport.BaseResponse>().future,
+        );
         final request = requestFactory();
         // ignore: unawaited_futures
         request.get(uri: requestUri);

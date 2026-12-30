@@ -14,27 +14,41 @@
 
 part of w_transport.src.mocks.mock_transports;
 
-typedef WebSocketConnectHandler
-    = Future<dynamic /*WSocket|MockWebSocketServer*/ > Function(Uri uri,
-        {Map<String, dynamic> headers, Iterable<String> protocols});
-typedef WebSocketPatternConnectHandler
-    = Future<dynamic /*WSocket|MockWebSocketServer*/ > Function(Uri uri,
-        {Map<String, dynamic>? headers,
-        Match? match,
-        Iterable<String>? protocols});
+typedef WebSocketConnectHandler =
+    Future<dynamic /*WSocket|MockWebSocketServer*/> Function(
+      Uri uri, {
+      Map<String, dynamic> headers,
+      Iterable<String> protocols,
+    });
+typedef WebSocketPatternConnectHandler =
+    Future<dynamic /*WSocket|MockWebSocketServer*/> Function(
+      Uri uri, {
+      Map<String, dynamic>? headers,
+      Match? match,
+      Iterable<String>? protocols,
+    });
 
 class MockWebSockets {
   const MockWebSockets();
 
-  void expect(Uri uri,
-      {dynamic /*MockWSocket|MockWebSocketServer*/ connectTo, bool? reject}) {
+  void expect(
+    Uri uri, {
+    dynamic /*MockWSocket|MockWebSocketServer*/ connectTo,
+    bool? reject,
+  }) {
     MockWebSocketInternal._expect(uri, connectTo: connectTo, reject: reject);
   }
 
-  void expectPattern(Pattern uriPattern,
-      {dynamic /*MockWSocket|MockWebSocketServer*/ connectTo, bool? reject}) {
-    MockWebSocketInternal._expect(uriPattern,
-        connectTo: connectTo, reject: reject);
+  void expectPattern(
+    Pattern uriPattern, {
+    dynamic /*MockWSocket|MockWebSocketServer*/ connectTo,
+    bool? reject,
+  }) {
+    MockWebSocketInternal._expect(
+      uriPattern,
+      connectTo: connectTo,
+      reject: reject,
+    );
   }
 
   void reset() {
@@ -43,14 +57,17 @@ class MockWebSockets {
     MockWebSocketInternal._patternHandlers = {};
   }
 
-  MockWebSocketHandler when(Uri uri,
-      {WebSocketConnectHandler? handler, bool? reject}) {
+  MockWebSocketHandler when(
+    Uri uri, {
+    WebSocketConnectHandler? handler,
+    bool? reject,
+  }) {
     MockWebSocketInternal._validateWhenParams(handler: handler, reject: reject);
     if (reject != null && reject) {
       handler =
           (uri, {Iterable<String>? protocols, Map<String, dynamic>? headers}) {
-        throw WebSocketException('Mock connection to $uri rejected.');
-      };
+            throw WebSocketException('Mock connection to $uri rejected.');
+          };
     }
     MockWebSocketInternal._handlers[uri.toString()] = handler;
 
@@ -62,8 +79,11 @@ class MockWebSockets {
     });
   }
 
-  MockWebSocketHandler whenPattern(Pattern uriPattern,
-      {WebSocketPatternConnectHandler? handler, bool? reject}) {
+  MockWebSocketHandler whenPattern(
+    Pattern uriPattern, {
+    WebSocketPatternConnectHandler? handler,
+    bool? reject,
+  }) {
     MockWebSocketInternal._validateWhenParams(handler: handler, reject: reject);
     if (reject == true) {
       handler = (uri, {protocols, headers, match}) {
@@ -73,11 +93,13 @@ class MockWebSockets {
     MockWebSocketInternal._patternHandlers[uriPattern] = handler;
 
     return MockWebSocketHandler._(() {
-      final Future<dynamic> Function(Uri,
-              {Map<String, dynamic> headers,
-              Match match,
-              Iterable<String> protocols})? currentHandler =
-          MockWebSocketInternal._patternHandlers[uriPattern];
+      final Future<dynamic> Function(
+        Uri, {
+        Map<String, dynamic> headers,
+        Match match,
+        Iterable<String> protocols,
+      })?
+      currentHandler = MockWebSocketInternal._patternHandlers[uriPattern];
       if (currentHandler != null && currentHandler == handler) {
         MockWebSocketInternal._patternHandlers.remove(uriPattern);
       }
@@ -100,8 +122,11 @@ class MockWebSocketInternal {
   static Map<String, WebSocketConnectHandler?> _handlers = {};
   static Map<Pattern, WebSocketPatternConnectHandler?> _patternHandlers = {};
 
-  static Future<WebSocket> handleWebSocketConnection(Uri uri,
-      {Map<String, dynamic>? headers, Iterable<String>? protocols}) async {
+  static Future<WebSocket> handleWebSocketConnection(
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) async {
     final matchingExpectations = _getMatchingExpectations(uri);
     if (matchingExpectations.isNotEmpty) {
       // If this connection was expected, resolve it as planned.
@@ -123,8 +148,12 @@ class MockWebSocketInternal {
       // ignore: deprecated_member_use_from_same_package
       final mockWebSocket = MockWSocket();
       MockWebSocketServer mockWebSocketServer = expectation.connectTo;
-      mockWebSocketServer._connectClient(mockWebSocket, uri,
-          headers: headers, protocols: protocols);
+      mockWebSocketServer._connectClient(
+        mockWebSocket,
+        uri,
+        headers: headers,
+        protocols: protocols,
+      );
       return mockWebSocket;
     }
 
@@ -133,19 +162,28 @@ class MockWebSocketInternal {
       // If a handler was set up for this type of connection, call the handler.
       dynamic result;
       if (handlerMatch.handler is WebSocketPatternConnectHandler) {
-        result = handlerMatch.handler!(uri,
-            headers: headers, match: handlerMatch.match, protocols: protocols);
+        result = handlerMatch.handler!(
+          uri,
+          headers: headers,
+          match: handlerMatch.match,
+          protocols: protocols,
+        );
       } else {
-        result =
-            handlerMatch.handler!(uri, headers: headers, protocols: protocols);
+        result = handlerMatch.handler!(
+          uri,
+          headers: headers,
+          protocols: protocols,
+        );
       }
 
       if (result is Future) {
         result = await result;
       }
       if (result is! WebSocket && result is! MockWebSocketServer) {
-        throw ArgumentError('Mock WebSocket handlers must return an '
-            'instance of MockWSocket or MockWebSocketServer.');
+        throw ArgumentError(
+          'Mock WebSocket handlers must return an '
+          'instance of MockWSocket or MockWebSocketServer.',
+        );
       }
 
       // For backwards compatibility, it is still allowed to return a WebSocket
@@ -160,8 +198,12 @@ class MockWebSocketInternal {
       // ignore: deprecated_member_use_from_same_package
       final mockWebSocket = MockWSocket();
       MockWebSocketServer mockWebSocketServer = result;
-      mockWebSocketServer._connectClient(mockWebSocket, uri,
-          headers: headers, protocols: protocols);
+      mockWebSocketServer._connectClient(
+        mockWebSocket,
+        uri,
+        headers: headers,
+        protocols: protocols,
+      );
       return mockWebSocket;
     }
 
@@ -174,8 +216,11 @@ class MockWebSocketInternal {
     return false;
   }
 
-  static void _expect(Object uri,
-      {dynamic /*MockWSocket|MockWebSocketServer*/ connectTo, bool? reject}) {
+  static void _expect(
+    Object uri, {
+    dynamic /*MockWSocket|MockWebSocketServer*/ connectTo,
+    bool? reject,
+  }) {
     if (connectTo != null && reject != null) {
       throw ArgumentError('Use connectTo OR reject, but not both.');
     }
@@ -187,14 +232,17 @@ class MockWebSocketInternal {
         connectTo is! MockWSocket &&
         connectTo is! MockWebSocketServer) {
       throw ArgumentError(
-          'connectTo must be an MockWSocket instance or a MockWebSocketServer instance.');
+        'connectTo must be an MockWSocket instance or a MockWebSocketServer instance.',
+      );
     }
-    _expectations.add(_WebSocketConnectExpectation(uri,
-        connectTo: connectTo, reject: reject));
+    _expectations.add(
+      _WebSocketConnectExpectation(uri, connectTo: connectTo, reject: reject),
+    );
   }
 
   static Iterable<_WebSocketConnectExpectation> _getMatchingExpectations(
-      Uri uri) {
+    Uri uri,
+  ) {
     return _expectations.where((e) {
       if (e.uri is Uri) {
         return e.uri == uri;
@@ -213,8 +261,9 @@ class MockWebSocketInternal {
     }
 
     Match? match;
-    final matchingHandlerKey =
-        _patternHandlers.keys.firstWhereOrNull((uriPattern) {
+    final matchingHandlerKey = _patternHandlers.keys.firstWhereOrNull((
+      uriPattern,
+    ) {
       final matches = uriPattern.allMatches(uri.toString());
       if (matches.isNotEmpty) {
         match = matches.first;
@@ -224,8 +273,10 @@ class MockWebSocketInternal {
     });
 
     if (matchingHandlerKey != null) {
-      return _WebSocketHandlerMatch(_patternHandlers[matchingHandlerKey],
-          match: match);
+      return _WebSocketHandlerMatch(
+        _patternHandlers[matchingHandlerKey],
+        match: match,
+      );
     }
 
     return null;

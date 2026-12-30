@@ -315,6 +315,6 @@ class ByteStreamProgressListener {
 
       return controller.stream.listen(null);
     });
-    return byteStream.transform(progressListener);
+    return progressListener.bind(byteStream);
   }
 }

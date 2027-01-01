@@ -89,15 +89,11 @@ class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
         (Dom.a()
           ..href = '#'
           ..className = state.page == AppPage.upload ? 'active' : null
-          ..onClick = _goToUploadPage)(
-          'Upload',
-        ),
+          ..onClick = _goToUploadPage)('Upload'),
         (Dom.a()
           ..href = '#'
           ..className = state.page == AppPage.download ? 'active' : null
-          ..onClick = _goToDownloadPage)(
-          'Download',
-        ),
+          ..onClick = _goToDownloadPage)('Download'),
       ),
       (UploadPage()..isActive = state.page == AppPage.upload)(),
       (DownloadPage()..isActive = state.page == AppPage.download)(),
@@ -106,10 +102,7 @@ class AppComponent extends UiStatefulComponent2<AppProps, AppState> {
 }
 
 /// The possible values for [AppState.page].
-enum AppPage {
-  upload,
-  download,
-}
+enum AppPage { upload, download }
 
 // AF-3369 This will be removed once the transition to Dart 2 is complete.
 // ignore: mixin_of_non_class, undefined_class

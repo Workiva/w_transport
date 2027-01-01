@@ -107,7 +107,9 @@ void main() {
       test('default content-type should be application/octet-stream', () {
         final request = transport.BinaryRequest();
         expect(
-            request.contentType!.mimeType, equals('application/octet-stream'));
+          request.contentType!.mimeType,
+          equals('application/octet-stream'),
+        );
         expect(request.contentType!.parameters.containsKey('charset'), isFalse);
       });
 

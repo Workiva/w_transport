@@ -21,22 +21,28 @@ import 'package:w_transport/src/http/request_progress.dart';
 /// Transforms an [ProgressEvent] stream from an [HttpRequest] into
 /// a [RequestProgress] stream.
 StreamTransformer<ProgressEvent, RequestProgress> transformProgressEvents =
-    StreamTransformer<ProgressEvent, RequestProgress>(
-        (Stream<ProgressEvent> input, bool cancelOnError) {
-  final controller = StreamController<RequestProgress>(sync: true);
-  controller.onListen = () {
-    final subscription = input.listen((ProgressEvent event) {
-      controller.add(event.lengthComputable
-          ? RequestProgress(event.loaded!, event.total!)
-          : RequestProgress());
-    },
-        onError: controller.addError,
-        onDone: controller.close,
-        cancelOnError: cancelOnError);
-    controller
-      ..onPause = subscription.pause
-      ..onResume = subscription.resume
-      ..onCancel = subscription.cancel;
-  };
-  return controller.stream.listen(null);
-});
+    StreamTransformer<ProgressEvent, RequestProgress>((
+      Stream<ProgressEvent> input,
+      bool cancelOnError,
+    ) {
+      final controller = StreamController<RequestProgress>(sync: true);
+      controller.onListen = () {
+        final subscription = input.listen(
+          (ProgressEvent event) {
+            controller.add(
+              event.lengthComputable
+                  ? RequestProgress(event.loaded!, event.total!)
+                  : RequestProgress(),
+            );
+          },
+          onError: controller.addError,
+          onDone: controller.close,
+          cancelOnError: cancelOnError,
+        );
+        controller
+          ..onPause = subscription.pause
+          ..onResume = subscription.resume
+          ..onCancel = subscription.cancel;
+      };
+      return controller.stream.listen(null);
+    });

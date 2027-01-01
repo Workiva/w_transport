@@ -34,9 +34,9 @@ void main() {
     runFormRequestSuite(browserTransportPlatform);
 
     test('underlying HttpRequest configuration', () async {
-      final request =
-          transport.FormRequest(transportPlatform: browserTransportPlatform)
-            ..uri = IntegrationPaths.reflectEndpointUri;
+      final request = transport.FormRequest(
+        transportPlatform: browserTransportPlatform,
+      )..uri = IntegrationPaths.reflectEndpointUri;
       request.configure((request) async {
         HttpRequest xhr = request as HttpRequest;
         xhr.setRequestHeader('x-configured', 'true');

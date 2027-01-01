@@ -35,8 +35,9 @@ TextInputElement _prompt = querySelector('#prompt');
 PreElement _logs = querySelector('#logs');
 NumberInputElement _sockJSTimeout = querySelector('#sockjs-timeout');
 CheckboxInputElement _sockJSWebSocket = querySelector('#sockjs-ws');
-CheckboxInputElement _sockJSXhrStreaming =
-    querySelector('#sockjs-xhr-streaming');
+CheckboxInputElement _sockJSXhrStreaming = querySelector(
+  '#sockjs-xhr-streaming',
+);
 CheckboxInputElement _sockJSXhrPolling = querySelector('#sockjs-xhr-polling');
 CheckboxInputElement _useSockJS = querySelector('#sockjs');
 
@@ -72,15 +73,19 @@ Future<Null> main() async {
     if (sockjs) {
       uri = _sockJSServer;
       transportPlatform = BrowserTransportPlatformWithSockJS(
-          sockJSTimeout: timeout, sockJSProtocolsWhitelist: protocols);
+        sockJSTimeout: timeout,
+        sockJSProtocolsWhitelist: protocols,
+      );
     } else {
       uri = _wsServer;
       transportPlatform = browserTransportPlatform;
     }
 
     try {
-      webSocket =
-          await WebSocket.connect(uri, transportPlatform: transportPlatform);
+      webSocket = await WebSocket.connect(
+        uri,
+        transportPlatform: transportPlatform,
+      );
 
       // Display messages from web socket
       webSocket.listen((message) {
@@ -90,7 +95,8 @@ Future<Null> main() async {
       _logs.appendText('Connected.\n');
     } on WebSocketException catch (e, stackTrace) {
       _logs.appendText(
-          '> ERROR: Could not connect to web socket on $_wsServer\n');
+        '> ERROR: Could not connect to web socket on $_wsServer\n',
+      );
       print('Could not connect to web socket.\n$e\n$stackTrace');
     }
   });

@@ -19,17 +19,20 @@ import 'package:w_transport/w_transport.dart' as transport;
 
 import '../../integration_paths.dart';
 
-void runHttpTransportClientSuite(
-    [transport.TransportPlatform? transportPlatform]) {
+void runHttpTransportClientSuite([
+  transport.TransportPlatform? transportPlatform,
+]) {
   group('Client', () {
     _runHttpClientSuite(
-        // ignore: deprecated_member_use_from_same_package
-        () => transport.Client(transportPlatform: transportPlatform));
+      // ignore: deprecated_member_use_from_same_package
+      () => transport.Client(transportPlatform: transportPlatform),
+    );
   });
 
   group('HttpClient', () {
     _runHttpClientSuite(
-        () => transport.HttpClient(transportPlatform: transportPlatform));
+      () => transport.HttpClient(transportPlatform: transportPlatform),
+    );
   });
 }
 
@@ -77,15 +80,17 @@ void _runHttpClientSuite(transport.Client getClient()) {
     final requests = <Future>[
       client.newFormRequest().post(uri: IntegrationPaths.reflectEndpointUri),
       client.newJsonRequest().put(uri: IntegrationPaths.reflectEndpointUri),
-      (client.newMultipartRequest()..fields['f'] = 'v')
-          .patch(uri: IntegrationPaths.reflectEndpointUri),
+      (client.newMultipartRequest()..fields['f'] = 'v').patch(
+        uri: IntegrationPaths.reflectEndpointUri,
+      ),
       client.newRequest().get(uri: IntegrationPaths.reflectEndpointUri),
-      client
-          .newStreamedRequest()
-          .delete(uri: IntegrationPaths.reflectEndpointUri),
-      client
-          .newRequest()
-          .send('OPTIONS', uri: IntegrationPaths.reflectEndpointUri),
+      client.newStreamedRequest().delete(
+        uri: IntegrationPaths.reflectEndpointUri,
+      ),
+      client.newRequest().send(
+        'OPTIONS',
+        uri: IntegrationPaths.reflectEndpointUri,
+      ),
     ];
     await Future.wait(requests);
   });
@@ -104,8 +109,9 @@ void _runHttpClientSuite(transport.Client getClient()) {
 
     // This request should be canceled before it times out.
     final willNotComplete = client.newRequest();
-    final willThrow =
-        willNotComplete.get(uri: IntegrationPaths.timeoutEndpointUri);
+    final willThrow = willNotComplete.get(
+      uri: IntegrationPaths.timeoutEndpointUri,
+    );
 
     // Closing the client should not affect the completed request, but should
     // abort the pending request.
@@ -121,6 +127,8 @@ Future<Null> _testRequest(transport.BaseRequest request) async {
   final response = await request.get();
   expect(response.body.asJson()['method'], equals('GET'));
   expect(response.body.asJson()['headers'], containsPair('x-custom', 'value'));
-  expect(response.body.asJson()['headers'],
-      containsPair('x-tokens', 'token1, token2'));
+  expect(
+    response.body.asJson()['headers'],
+    containsPair('x-tokens', 'token1, token2'),
+  );
 }

@@ -26,7 +26,7 @@ String pathPrefix = '/http/cross_origin_file_transfer';
 Map<String, Handler> exampleHttpCrossOriginFileTransferRoutes = {
   '$pathPrefix/files/': FilesHandler(),
   '$pathPrefix/download': DownloadHandler(),
-  '$pathPrefix/upload': UploadHandler()
+  '$pathPrefix/upload': UploadHandler(),
 };
 
 Directory filesDirectory = Directory('tool/files');
@@ -118,8 +118,9 @@ class UploadHandler extends Handler {
       return;
     }
 
-    final contentType =
-        ContentType.parse(request.headers.value('content-type')!);
+    final contentType = ContentType.parse(
+      request.headers.value('content-type')!,
+    );
     final boundary = contentType.parameters['boundary']!;
     final stream = MimeMultipartTransformer(boundary)
         .bind(request)
@@ -130,7 +131,7 @@ class UploadHandler extends Handler {
         case 'file':
           String filename =
               formData.contentDisposition.parameters['filename'] ??
-                  DateTime.now().toString();
+              DateTime.now().toString();
 
           if (formData.isText) {
             final contents = await _readFileUploadAsString(formData);
@@ -149,9 +150,7 @@ class UploadHandler extends Handler {
 
 class FilesHandler extends Handler {
   FileWatcher fw;
-  FilesHandler()
-      : fw = FileWatcher(filesDirectory),
-        super() {
+  FilesHandler() : fw = FileWatcher(filesDirectory), super() {
     enableCors();
   }
 
@@ -162,16 +161,20 @@ class FilesHandler extends Handler {
   Future<Null> get(HttpRequest request) async {
     request.response.statusCode = HttpStatus.ok;
     setCorsHeaders(request);
-    request.response.write(json.encode({
-      'results': fw.files
-          .whereType<File>()
-          .where((file) => file.existsSync())
-          .map((file) => {
+    request.response.write(
+      json.encode({
+        'results': fw.files
+            .whereType<File>()
+            .where((file) => file.existsSync())
+            .map(
+              (file) => {
                 'name': Uri.parse(file.path).pathSegments.last,
-                'size': file.lengthSync()
-              })
-          .toList()
-    }));
+                'size': file.lengthSync(),
+              },
+            )
+            .toList(),
+      }),
+    );
   }
 
   @override
@@ -196,8 +199,9 @@ class DownloadHandler extends Handler {
       setCorsHeaders(request);
       return;
     }
-    final requestedFile =
-        Uri.parse(request.uri.queryParameters['file']!).pathSegments.last;
+    final requestedFile = Uri.parse(request.uri.queryParameters['file']!)
+        .pathSegments
+        .last;
     if (requestedFile == '') {
       request.response.statusCode = HttpStatus.notFound;
       setCorsHeaders(request);

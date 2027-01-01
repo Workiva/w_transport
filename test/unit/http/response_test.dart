@@ -76,21 +76,33 @@ void main() {
         final bytes = <int>[10, 390];
         final headers = <String, String>{'content-length': '${bytes.length}'};
         final response = transport.StreamedResponse.fromByteStream(
-            200, 'OK', headers, Stream.fromIterable([bytes]));
+          200,
+          'OK',
+          headers,
+          Stream.fromIterable([bytes]),
+        );
         expect(response.contentLength, equals(bytes.length));
       });
 
       test('body', () async {
         final bytes = <int>[1, 2, 3, 4];
         final response = transport.StreamedResponse.fromByteStream(
-            200, 'OK', {}, Stream.fromIterable([bytes]));
+          200,
+          'OK',
+          {},
+          Stream.fromIterable([bytes]),
+        );
         expect(await response.body.byteStream.toList(), equals([bytes]));
       });
 
       test('replace', () async {
         final bytes = <int>[1, 2, 3, 4];
         final response = transport.StreamedResponse.fromByteStream(
-            200, 'OK', {}, Stream.fromIterable([bytes]));
+          200,
+          'OK',
+          {},
+          Stream.fromIterable([bytes]),
+        );
         final response2 = response.replace(status: 301);
         expect(response2.status, equals(301));
         expect(response2.statusText, equals('OK'));
@@ -110,8 +122,9 @@ void main() {
         expect(response4.body, equals(response.body));
 
         final bytes2 = <int>[5, 6, 7];
-        final response5 =
-            response.replace(byteStream: Stream.fromIterable([bytes2]));
+        final response5 = response.replace(
+          byteStream: Stream.fromIterable([bytes2]),
+        );
         expect(response5.status, equals(200));
         expect(response5.statusText, equals('OK'));
         expect(response5.headers, equals({}));

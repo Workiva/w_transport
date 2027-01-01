@@ -31,8 +31,12 @@ class ResponseFormatException implements Exception {
 
   /// Construct a new instance of [ResponseFormatException] using information
   /// from the body of the response.
-  ResponseFormatException(this.contentType, this.encoding,
-      {this.body, this.bytes});
+  ResponseFormatException(
+    this.contentType,
+    this.encoding, {
+    this.body,
+    this.bytes,
+  });
 
   /// Error message that includes the content-type an encoding
   String get message {

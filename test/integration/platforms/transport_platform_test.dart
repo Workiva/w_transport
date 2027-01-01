@@ -46,106 +46,158 @@ void main() {
       }, throwsArgumentError);
     });
 
+    test('constructing any HTTP class without a TP throws a TransportPlatformMissing', () {
+      expect(
+        () {
+          transport.FormRequest();
+        },
+        throwsA(
+          predicate((dynamic exception) {
+            return exception is transport.TransportPlatformMissing &&
+                exception.toString().contains(
+                  'Cannot send FormRequest - Missing Transport Platform',
+                );
+          }),
+        ),
+      );
+
+      expect(
+        () {
+          transport.HttpClient();
+        },
+        throwsA(
+          predicate((dynamic exception) {
+            return exception is transport.TransportPlatformMissing &&
+                exception.toString().contains(
+                  'Cannot construct an HTTP Client - Missing Transport Platform',
+                );
+          }),
+        ),
+      );
+
+      expect(
+        () {
+          transport.JsonRequest();
+        },
+        throwsA(
+          predicate((dynamic exception) {
+            return exception is transport.TransportPlatformMissing &&
+                exception.toString().contains(
+                  'Cannot send JsonRequest - Missing Transport Platform',
+                );
+          }),
+        ),
+      );
+
+      expect(
+        () {
+          transport.MultipartRequest();
+        },
+        throwsA(
+          predicate((dynamic exception) {
+            return exception is transport.TransportPlatformMissing &&
+                exception.toString().contains(
+                  'Cannot send MultipartRequest - Missing Transport Platform',
+                );
+          }),
+        ),
+      );
+
+      expect(
+        () {
+          transport.Request();
+        },
+        throwsA(
+          predicate((dynamic exception) {
+            return exception is transport.TransportPlatformMissing &&
+                exception.toString().contains(
+                  'Cannot send Request - Missing Transport Platform',
+                );
+          }),
+        ),
+      );
+
+      expect(
+        () {
+          transport.StreamedRequest();
+        },
+        throwsA(
+          predicate((dynamic exception) {
+            return exception is transport.TransportPlatformMissing &&
+                exception.toString().contains(
+                  'Cannot send StreamedRequest - Missing Transport Platform',
+                );
+          }),
+        ),
+      );
+    });
+
+    test('establishing a WS connection without a TP throws a TransportPlatformMissing', () {
+      expect(
+        transport.WebSocket.connect(Uri.parse('/')),
+        throwsA(isA<transport.TransportPlatformMissing>()),
+      );
+    });
+
     test(
-        'constructing any HTTP class without a TP throws a TransportPlatformMissing',
-        () {
-      expect(() {
-        transport.FormRequest();
-      }, throwsA(predicate((dynamic exception) {
-        return exception is transport.TransportPlatformMissing &&
-            exception.toString().contains(
-                'Cannot send FormRequest - Missing Transport Platform');
-      })));
-
-      expect(() {
-        transport.HttpClient();
-      }, throwsA(predicate((dynamic exception) {
-        return exception is transport.TransportPlatformMissing &&
-            exception.toString().contains(
-                'Cannot construct an HTTP Client - Missing Transport Platform');
-      })));
-
-      expect(() {
-        transport.JsonRequest();
-      }, throwsA(predicate((dynamic exception) {
-        return exception is transport.TransportPlatformMissing &&
-            exception.toString().contains(
-                'Cannot send JsonRequest - Missing Transport Platform');
-      })));
-
-      expect(() {
-        transport.MultipartRequest();
-      }, throwsA(predicate((dynamic exception) {
-        return exception is transport.TransportPlatformMissing &&
-            exception.toString().contains(
-                'Cannot send MultipartRequest - Missing Transport Platform');
-      })));
-
-      expect(() {
-        transport.Request();
-      }, throwsA(predicate((dynamic exception) {
-        return exception is transport.TransportPlatformMissing &&
-            exception
-                .toString()
-                .contains('Cannot send Request - Missing Transport Platform');
-      })));
-
-      expect(() {
-        transport.StreamedRequest();
-      }, throwsA(predicate((dynamic exception) {
-        return exception is transport.TransportPlatformMissing &&
-            exception.toString().contains(
-                'Cannot send StreamedRequest - Missing Transport Platform');
-      })));
-    });
+      'constructing any HTTP class without a TP will inherit the global',
+      () {
+        transport.globalTransportPlatform = stubTransportPlatform;
+        expect(transport.FormRequest(), isA<StubFormRequest>());
+        expect(transport.HttpClient(), isA<StubHttpClient>());
+        expect(transport.JsonRequest(), isA<StubJsonRequest>());
+        expect(transport.MultipartRequest(), isA<StubMultipartRequest>());
+        expect(transport.Request(), isA<StubRequest>());
+        expect(transport.StreamedRequest(), isA<StubStreamedRequest>());
+      },
+    );
 
     test(
-        'establishing a WS connection without a TP throws a TransportPlatformMissing',
-        () {
-      expect(transport.WebSocket.connect(Uri.parse('/')),
-          throwsA(isA<transport.TransportPlatformMissing>()));
-    });
-
-    test('constructing any HTTP class without a TP will inherit the global',
-        () {
-      transport.globalTransportPlatform = stubTransportPlatform;
-      expect(transport.FormRequest(), isA<StubFormRequest>());
-      expect(transport.HttpClient(), isA<StubHttpClient>());
-      expect(transport.JsonRequest(), isA<StubJsonRequest>());
-      expect(transport.MultipartRequest(), isA<StubMultipartRequest>());
-      expect(transport.Request(), isA<StubRequest>());
-      expect(transport.StreamedRequest(), isA<StubStreamedRequest>());
-    });
-
-    test('establishing a WS connection without a TP will inherit the global',
-        () async {
-      transport.globalTransportPlatform = stubTransportPlatform;
-      expect(await transport.WebSocket.connect(Uri.parse('/')),
-          isA<StubWebSocket>());
-    });
+      'establishing a WS connection without a TP will inherit the global',
+      () async {
+        transport.globalTransportPlatform = stubTransportPlatform;
+        expect(
+          await transport.WebSocket.connect(Uri.parse('/')),
+          isA<StubWebSocket>(),
+        );
+      },
+    );
 
     test('constructing any HTTP class with a TP does not throw', () {
-      expect(transport.FormRequest(transportPlatform: stubTransportPlatform),
-          isA<StubFormRequest>());
-      expect(transport.HttpClient(transportPlatform: stubTransportPlatform),
-          isA<StubHttpClient>());
-      expect(transport.JsonRequest(transportPlatform: stubTransportPlatform),
-          isA<StubJsonRequest>());
       expect(
-          transport.MultipartRequest(transportPlatform: stubTransportPlatform),
-          isA<StubMultipartRequest>());
-      expect(transport.Request(transportPlatform: stubTransportPlatform),
-          isA<StubRequest>());
+        transport.FormRequest(transportPlatform: stubTransportPlatform),
+        isA<StubFormRequest>(),
+      );
       expect(
-          transport.StreamedRequest(transportPlatform: stubTransportPlatform),
-          isA<StubStreamedRequest>());
+        transport.HttpClient(transportPlatform: stubTransportPlatform),
+        isA<StubHttpClient>(),
+      );
+      expect(
+        transport.JsonRequest(transportPlatform: stubTransportPlatform),
+        isA<StubJsonRequest>(),
+      );
+      expect(
+        transport.MultipartRequest(transportPlatform: stubTransportPlatform),
+        isA<StubMultipartRequest>(),
+      );
+      expect(
+        transport.Request(transportPlatform: stubTransportPlatform),
+        isA<StubRequest>(),
+      );
+      expect(
+        transport.StreamedRequest(transportPlatform: stubTransportPlatform),
+        isA<StubStreamedRequest>(),
+      );
     });
 
     test('establishing a WS connection with a TP does not throw', () async {
       expect(
-          await transport.WebSocket.connect(Uri.parse('/'),
-              transportPlatform: stubTransportPlatform),
-          isA<StubWebSocket>());
+        await transport.WebSocket.connect(
+          Uri.parse('/'),
+          transportPlatform: stubTransportPlatform,
+        ),
+        isA<StubWebSocket>(),
+      );
     });
   });
 }
@@ -159,15 +211,16 @@ class StubTransportPlatform implements transport.TransportPlatform {
   transport.HttpClient newHttpClient() => StubHttpClient();
 
   @override
-  Future<transport.WebSocket> newWebSocket(Uri uri,
-          {Map<String, dynamic>? headers,
-          Iterable<String>? protocols,
-          bool? sockJSDebug,
-          bool? sockJSNoCredentials,
-          List<String>? sockJSProtocolsWhitelist,
-          Duration? sockJSTimeout,
-          bool? useSockJS}) async =>
-      StubWebSocket();
+  Future<transport.WebSocket> newWebSocket(
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+    bool? sockJSDebug,
+    bool? sockJSNoCredentials,
+    List<String>? sockJSProtocolsWhitelist,
+    Duration? sockJSTimeout,
+    bool? useSockJS,
+  }) async => StubWebSocket();
 
   @override
   transport.BinaryRequest newBinaryRequest() => StubBinaryRequest();

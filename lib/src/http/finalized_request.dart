@@ -36,12 +36,13 @@ class FinalizedRequest {
   final bool withCredentials;
 
   FinalizedRequest(
-      this.method,
-      this.uri,
-      Map<String, String> headers,
-      this.body,
-      // ignore: avoid_positional_boolean_parameters
-      this.withCredentials)
-      : this.headers = Map<String, String>.unmodifiable(
-            CaseInsensitiveMap<String>.from(headers));
+    this.method,
+    this.uri,
+    Map<String, String> headers,
+    this.body,
+    // ignore: avoid_positional_boolean_parameters
+    this.withCredentials,
+  ) : this.headers = Map<String, String>.unmodifiable(
+        CaseInsensitiveMap<String>.from(headers),
+      );
 }

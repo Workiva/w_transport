@@ -27,8 +27,10 @@ import 'package:w_transport/src/http/response.dart';
 
 typedef RequestInterceptor = Future<Null> Function(BaseRequest request);
 typedef ResponseInterceptor = Future<BaseResponse?> Function(
-    FinalizedRequest request, BaseResponse? response,
-    [RequestException? error]);
+  FinalizedRequest request,
+  BaseResponse? response, [
+  RequestException? error,
+]);
 
 /// Specifies the default timeout for any request without an explicit one.
 Duration? defaultTimeoutThreshold;

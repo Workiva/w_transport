@@ -34,10 +34,11 @@ class Server {
 
   Server({this.host = defaultHost, this.port = defaultPort});
 
-  static Future<Null> run(
-      {bool dumpOutput = false,
-      String host = defaultHost,
-      int port = defaultPort}) {
+  static Future<Null> run({
+    bool dumpOutput = false,
+    String host = defaultHost,
+    int port = defaultPort,
+  }) {
     final server = Server(host: host, port: port);
     server.output.listen(print);
     return server.start();
@@ -63,14 +64,18 @@ class Server {
     } catch (e) {
       print('Failed to start HTTP server - port $port may already be taken.');
       _logger.logError(
-          'Failed to start HTTP server - port $port may already be taken.');
+        'Failed to start HTTP server - port $port may already be taken.',
+      );
       exit(1);
     }
   }
 
   Future<Null> stop() async {
     _router.close();
-    await Future.wait(
-        [_server.close(force: true), _subscription.cancel(), _logger.close()]);
+    await Future.wait([
+      _server.close(force: true),
+      _subscription.cancel(),
+      _logger.close(),
+    ]);
   }
 }

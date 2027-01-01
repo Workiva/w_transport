@@ -25,10 +25,10 @@ import 'package:w_transport/src/transport_platform.dart';
 abstract class CommonStreamedRequest extends CommonRequest
     implements StreamedRequest {
   CommonStreamedRequest(TransportPlatform? transportPlatform)
-      : super(transportPlatform);
+    : super(transportPlatform);
   // ignore: deprecated_member_use_from_same_package
   CommonStreamedRequest.fromClient(Client wTransportClient, client)
-      : super.fromClient(wTransportClient, client);
+    : super.fromClient(wTransportClient, client);
 
   Stream<List<int>>? _body;
 
@@ -59,8 +59,9 @@ abstract class CommonStreamedRequest extends CommonRequest
   @override
   StreamedRequest clone() {
     throw UnsupportedError(
-        'StreamedRequests cannot be cloned because the streamed body can only '
-        'be read once.');
+      'StreamedRequests cannot be cloned because the streamed body can only '
+      'be read once.',
+    );
   }
 
   @override
@@ -70,12 +71,16 @@ abstract class CommonStreamedRequest extends CommonRequest
         this.body = body;
       } else {
         throw ArgumentError(
-            'Streamed request body must be a Stream<List<int>>.');
+          'Streamed request body must be a Stream<List<int>>.',
+        );
       }
     }
 
     this.body ??= Stream.fromIterable([]);
-    return StreamedHttpBody.fromByteStream(contentType, this.body!,
-        contentLength: contentLength);
+    return StreamedHttpBody.fromByteStream(
+      contentType,
+      this.body!,
+      contentLength: contentLength,
+    );
   }
 }

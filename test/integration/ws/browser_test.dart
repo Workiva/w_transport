@@ -33,35 +33,44 @@ void main() {
 
   group(naming.toString(), () {
     runCommonWebSocketIntegrationTests(
-        transportPlatform: browserTransportPlatform);
+      transportPlatform: browserTransportPlatform,
+    );
 
     test('should support Blob', () async {
       final blob = Blob(['one', 'two']);
-      final socket = await transport.WebSocket.connect(IntegrationPaths.echoUri,
-          transportPlatform: browserTransportPlatform);
+      final socket = await transport.WebSocket.connect(
+        IntegrationPaths.echoUri,
+        transportPlatform: browserTransportPlatform,
+      );
       socket?.add(blob);
       await socket?.close();
     });
 
     test('should support String', () async {
       const data = 'data';
-      final socket = await transport.WebSocket.connect(IntegrationPaths.echoUri,
-          transportPlatform: browserTransportPlatform);
+      final socket = await transport.WebSocket.connect(
+        IntegrationPaths.echoUri,
+        transportPlatform: browserTransportPlatform,
+      );
       socket?.add(data);
       await socket?.close();
     });
 
     test('should support TypedData', () async {
       final data = Uint16List.fromList([1, 2, 3]);
-      final socket = await transport.WebSocket.connect(IntegrationPaths.echoUri,
-          transportPlatform: browserTransportPlatform);
+      final socket = await transport.WebSocket.connect(
+        IntegrationPaths.echoUri,
+        transportPlatform: browserTransportPlatform,
+      );
       socket?.add(data);
       await socket?.close();
     });
 
     test('should support configuring the binaryType to blob', () async {
-      final socket = await transport.WebSocket.connect(IntegrationPaths.pingUri,
-          transportPlatform: browserTransportPlatform);
+      final socket = await transport.WebSocket.connect(
+        IntegrationPaths.pingUri,
+        transportPlatform: browserTransportPlatform,
+      );
       socket?.binaryType = 'blob';
       expect(socket?.binaryType, equals('blob'));
       socket?.add('data');
@@ -69,8 +78,10 @@ void main() {
     });
 
     test('should support configuring the binaryType to arraybuffer', () async {
-      final socket = await transport.WebSocket.connect(IntegrationPaths.pingUri,
-          transportPlatform: browserTransportPlatform);
+      final socket = await transport.WebSocket.connect(
+        IntegrationPaths.pingUri,
+        transportPlatform: browserTransportPlatform,
+      );
       socket?.binaryType = 'arraybuffer';
       expect(socket?.binaryType, equals('arraybuffer'));
       socket?.add('data');
@@ -78,8 +89,10 @@ void main() {
     });
 
     test('should throw when attempting to send invalid data', () async {
-      final socket = await transport.WebSocket.connect(IntegrationPaths.pingUri,
-          transportPlatform: browserTransportPlatform);
+      final socket = await transport.WebSocket.connect(
+        IntegrationPaths.pingUri,
+        transportPlatform: browserTransportPlatform,
+      );
       expect(() {
         socket?.add(true);
       }, throwsArgumentError);

@@ -48,8 +48,12 @@ class _$FileTransferListItemState extends UiState {
 }
 
 @Component2()
-class FileTransferListItemComponent extends UiStatefulComponent2<
-    FileTransferListItemProps, FileTransferListItemState> {
+class FileTransferListItemComponent
+    extends
+        UiStatefulComponent2<
+          FileTransferListItemProps,
+          FileTransferListItemState
+        > {
   bool get fileTransferIsDone =>
       state.status == FileTransferItemStatus.doneSuccess ||
       state.status == FileTransferItemStatus.doneFailure;
@@ -127,16 +131,16 @@ class FileTransferListItemComponent extends UiStatefulComponent2<
     return (Dom.li()
       ..modifyProps(addUnconsumedDomProps)
       ..className = classes.toClassName())(
-      (Dom.div()..className = 'name')(
-        _renderTransferItemLabel(),
+      (Dom.div()..className = 'name')(_renderTransferItemLabel()),
+      (Dom.div()..className = 'progress')(
+        (Dom.div()
+          ..role = 'progress'
+          ..className = 'progress-bar'
+          ..style = {'width': '${props.transfer.percentComplete}%'}
+          ..aria.valuemin = 0
+          ..aria.valuemax = 100
+          ..aria.valuenow = props.transfer.percentComplete)(),
       ),
-      (Dom.div()..className = 'progress')((Dom.div()
-        ..role = 'progress'
-        ..className = 'progress-bar'
-        ..style = {'width': '${props.transfer.percentComplete}%'}
-        ..aria.valuemin = 0
-        ..aria.valuemax = 100
-        ..aria.valuenow = props.transfer.percentComplete)()),
     );
   }
 
@@ -158,12 +162,7 @@ class FileTransferListItemComponent extends UiStatefulComponent2<
 }
 
 /// The possible values for [FileTransferListItemState.status].
-enum FileTransferItemStatus {
-  idle,
-  doneSuccess,
-  doneFailure,
-  willRemove,
-}
+enum FileTransferItemStatus { idle, doneSuccess, doneFailure, willRemove }
 
 // AF-3369 This will be removed once the transition to Dart 2 is complete.
 class FileTransferListItemProps extends _$FileTransferListItemProps

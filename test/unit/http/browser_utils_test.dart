@@ -32,9 +32,7 @@ void main() {
 
   group(naming.toString(), () {
     group('utils transformProgressEvents', () {
-      test(
-          'should convert computable ProgressEvents to WProgress instances with correct values',
-          () async {
+      test('should convert computable ProgressEvents to WProgress instances with correct values', () async {
         final eventStream = Stream<ProgressEvent>.fromIterable([
           MockProgressEvent.computable(0, 100),
           MockProgressEvent.computable(10, 100),
@@ -42,8 +40,9 @@ void main() {
           MockProgressEvent.computable(73, 100),
           MockProgressEvent.computable(100, 100),
         ]);
-        final requestProgressStream =
-            eventStream.transform(transformProgressEvents);
+        final requestProgressStream = eventStream.transform(
+          transformProgressEvents,
+        );
         final wEvents = await requestProgressStream.toList();
         expect(wEvents[0].percent, equals(0.0));
         expect(wEvents[1].percent, equals(10.0));
@@ -52,9 +51,7 @@ void main() {
         expect(wEvents[4].percent, equals(100.0));
       });
 
-      test(
-          'should convert non-computable ProgressEvents to WProgress instances with 0% values',
-          () async {
+      test('should convert non-computable ProgressEvents to WProgress instances with 0% values', () async {
         final events = Stream<ProgressEvent>.fromIterable([
           MockProgressEvent.nonComputable(),
           MockProgressEvent.nonComputable(),
@@ -67,8 +64,9 @@ void main() {
 
       test('should support pausing and resuming a subscription', () async {
         final eventController = StreamController<ProgressEvent>();
-        final wEventStream =
-            eventController.stream.transform(transformProgressEvents);
+        final wEventStream = eventController.stream.transform(
+          transformProgressEvents,
+        );
 
         final c = Completer<Null>();
         int eventCount = 0;
@@ -103,11 +101,10 @@ class MockProgressEvent implements ProgressEvent {
   int? total;
 
   MockProgressEvent.computable(this.loaded, this.total)
-      : lengthComputable = true;
+    : lengthComputable = true;
   MockProgressEvent.nonComputable() : lengthComputable = false;
 
   // Silence dart analyzer warnings.
   @override
-  dynamic noSuchMethod(Invocation i) =>
-      super.noSuchMethod(i); // ignore: unnecessary_overrides
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i); // ignore: unnecessary_overrides
 }

@@ -50,8 +50,10 @@ void main() {
       test('causeFailureOnOpen() should cause request to throw', () async {
         final request = transport.Request();
         MockTransports.http.causeFailureOnOpen(request);
-        expect(request.get(uri: requestUri),
-            throwsA(isA<transport.RequestException>()));
+        expect(
+          request.get(uri: requestUri),
+          throwsA(isA<transport.RequestException>()),
+        );
       });
 
       group('completeRequest()', () {
@@ -72,11 +74,13 @@ void main() {
       });
 
       group('expect()', () {
-        test('expected request completes automatically with 200 OK by default',
-            () async {
-          MockTransports.http.expect('GET', requestUri);
-          expect((await transport.Http.get(requestUri)).status, equals(200));
-        });
+        test(
+          'expected request completes automatically with 200 OK by default',
+          () async {
+            MockTransports.http.expect('GET', requestUri);
+            expect((await transport.Http.get(requestUri)).status, equals(200));
+          },
+        );
 
         test('expected request with custom response', () async {
           final response = MockResponse(202);
@@ -87,10 +91,14 @@ void main() {
         test('expected request failure', () async {
           final exception = Exception('Custom exception');
           MockTransports.http.expect('DELETE', requestUri, failWith: exception);
-          expect(transport.Http.delete(requestUri),
-              throwsA(predicate((dynamic error) {
-            return error.toString().contains('Custom exception');
-          })));
+          expect(
+            transport.Http.delete(requestUri),
+            throwsA(
+              predicate((dynamic error) {
+                return error.toString().contains('Custom exception');
+              }),
+            ),
+          );
         });
 
         test('expected request has to match URI and method', () async {
@@ -106,35 +114,51 @@ void main() {
 
         test('supports failWith, or respondWith, but not both', () async {
           expect(() {
-            MockTransports.http.expect('GET', requestUri,
-                failWith: Exception(), respondWith: MockResponse.ok());
+            MockTransports.http.expect(
+              'GET',
+              requestUri,
+              failWith: Exception(),
+              respondWith: MockResponse.ok(),
+            );
           }, throwsArgumentError);
           await MockTransports.reset();
         });
       });
 
       group('expectPattern()', () {
-        test('expected request completes automatically with 200 OK by default',
-            () async {
-          MockTransports.http.expectPattern('GET', requestUri.toString());
-          expect((await transport.Http.get(requestUri)).status, equals(200));
-        });
+        test(
+          'expected request completes automatically with 200 OK by default',
+          () async {
+            MockTransports.http.expectPattern('GET', requestUri.toString());
+            expect((await transport.Http.get(requestUri)).status, equals(200));
+          },
+        );
 
         test('expected request with custom response', () async {
           final response = MockResponse(202);
-          MockTransports.http.expectPattern('POST', requestUri.toString(),
-              respondWith: response);
+          MockTransports.http.expectPattern(
+            'POST',
+            requestUri.toString(),
+            respondWith: response,
+          );
           expect((await transport.Http.post(requestUri)).status, equals(202));
         });
 
         test('expected request failure', () async {
           final exception = Exception('Custom exception');
-          MockTransports.http.expectPattern('DELETE', requestUri.toString(),
-              failWith: exception);
-          expect(transport.Http.delete(requestUri),
-              throwsA(predicate((dynamic error) {
-            return error.toString().contains('Custom exception');
-          })));
+          MockTransports.http.expectPattern(
+            'DELETE',
+            requestUri.toString(),
+            failWith: exception,
+          );
+          expect(
+            transport.Http.delete(requestUri),
+            throwsA(
+              predicate((dynamic error) {
+                return error.toString().contains('Custom exception');
+              }),
+            ),
+          );
         });
 
         test('expected request has to match URI and method', () async {
@@ -150,8 +174,12 @@ void main() {
 
         test('supports failWith, or respondWith, but not both', () async {
           expect(() {
-            MockTransports.http.expectPattern('GET', requestUri.toString(),
-                failWith: Exception(), respondWith: MockResponse.ok());
+            MockTransports.http.expectPattern(
+              'GET',
+              requestUri.toString(),
+              failWith: Exception(),
+              respondWith: MockResponse.ok(),
+            );
           }, throwsArgumentError);
           await MockTransports.reset();
         });
@@ -178,19 +206,25 @@ void main() {
           final request = transport.Request();
           // ignore: deprecated_member_use_from_same_package
           MockTransports.http.failRequest(request);
-          expect(request.get(uri: requestUri),
-              throwsA(isA<transport.RequestException>()));
+          expect(
+            request.get(uri: requestUri),
+            throwsA(isA<transport.RequestException>()),
+          );
         });
 
         test('can include a custom exception', () async {
           final request = transport.Request();
           MockTransports.http
-              // ignore: deprecated_member_use_from_same_package
-              .failRequest(request, error: Exception('Custom exception'));
-          expect(request.get(uri: requestUri),
-              throwsA(predicate((dynamic error) {
-            return error.toString().contains('Custom exception');
-          })));
+          // ignore: deprecated_member_use_from_same_package
+          .failRequest(request, error: Exception('Custom exception'));
+          expect(
+            request.get(uri: requestUri),
+            throwsA(
+              predicate((dynamic error) {
+                return error.toString().contains('Custom exception');
+              }),
+            ),
+          );
         });
 
         test('can include a custom response', () async {
@@ -198,57 +232,65 @@ void main() {
           final response = MockResponse.internalServerError();
           // ignore: deprecated_member_use_from_same_package
           MockTransports.http.failRequest(request, response: response);
-          expect(request.get(uri: requestUri),
-              throwsA(predicate((dynamic error) {
-            return error is transport.RequestException &&
-                error.response!.status == 500;
-          })));
+          expect(
+            request.get(uri: requestUri),
+            throwsA(
+              predicate((dynamic error) {
+                return error is transport.RequestException &&
+                    error.response!.status == 500;
+              }),
+            ),
+          );
         });
       });
 
       test(
-          'reset() should clear all expectations, pending requests, and handlers',
-          () async {
-        MockTransports.http.when(requestUri, (req) async => MockResponse.ok());
-        MockTransports.http.whenPattern(
-            requestUri.toString(), (req, match) async => MockResponse.ok());
-        MockTransports.http.expect('GET', Uri.parse('/expected'));
-        MockTransports.http.expectPattern('GET', '/expected');
-        final request = transport.Request();
-        // ignore: unawaited_futures
-        request.get(uri: Uri.parse('/other'));
-        // ignore: deprecated_member_use_from_same_package
-        MockPlainTextRequest mockRequest = request as MockPlainTextRequest;
-        await mockRequest.onSent;
-        expect(MockTransports.http.numPendingRequests, equals(1));
+        'reset() should clear all expectations, pending requests, and handlers',
+        () async {
+          MockTransports.http.when(
+            requestUri,
+            (req) async => MockResponse.ok(),
+          );
+          MockTransports.http.whenPattern(
+            requestUri.toString(),
+            (req, match) async => MockResponse.ok(),
+          );
+          MockTransports.http.expect('GET', Uri.parse('/expected'));
+          MockTransports.http.expectPattern('GET', '/expected');
+          final request = transport.Request();
+          // ignore: unawaited_futures
+          request.get(uri: Uri.parse('/other'));
+          // ignore: deprecated_member_use_from_same_package
+          MockPlainTextRequest mockRequest = request as MockPlainTextRequest;
+          await mockRequest.onSent;
+          expect(MockTransports.http.numPendingRequests, equals(1));
 
-        await MockTransports.reset();
+          await MockTransports.reset();
 
-        // Would have been handled by either of the handlers, but should no
-        // longer be:
-        final request2 = transport.Request();
-        // ignore: unawaited_futures
-        request2.delete(uri: requestUri);
-        // ignore: deprecated_member_use_from_same_package
-        MockPlainTextRequest mockRequest2 = request2 as MockPlainTextRequest;
-        await mockRequest2.onSent;
+          // Would have been handled by either of the handlers, but should no
+          // longer be:
+          final request2 = transport.Request();
+          // ignore: unawaited_futures
+          request2.delete(uri: requestUri);
+          // ignore: deprecated_member_use_from_same_package
+          MockPlainTextRequest mockRequest2 = request2 as MockPlainTextRequest;
+          await mockRequest2.onSent;
 
-        // Would have been expected, but should no longer be:
-        final request3 = transport.Request();
-        // ignore: unawaited_futures
-        request3.get(uri: Uri.parse('/expected'));
-        // ignore: deprecated_member_use_from_same_package
-        MockPlainTextRequest mockRequest3 = request3 as MockPlainTextRequest;
-        await mockRequest3.onSent;
+          // Would have been expected, but should no longer be:
+          final request3 = transport.Request();
+          // ignore: unawaited_futures
+          request3.get(uri: Uri.parse('/expected'));
+          // ignore: deprecated_member_use_from_same_package
+          MockPlainTextRequest mockRequest3 = request3 as MockPlainTextRequest;
+          await mockRequest3.onSent;
 
-        expect(MockTransports.http.numPendingRequests, equals(2));
-        await MockTransports.reset();
-      });
+          expect(MockTransports.http.numPendingRequests, equals(2));
+          await MockTransports.reset();
+        },
+      );
 
       group('verifyNoOutstandingExceptions()', () {
-        test(
-            'does not throw if no pending requests and no unfulfilled expectations',
-            () {
+        test('does not throw if no pending requests and no unfulfilled expectations', () {
           MockTransports.http.verifyNoOutstandingExceptions();
         });
 
@@ -278,24 +320,27 @@ void main() {
 
       group('when()', () {
         test(
-            'registers a handler for all requests with matching URI and method',
-            () async {
-          final ok = MockResponse.ok();
-          MockTransports.http.when(requestUri, (_) async => ok, method: 'GET');
-          // ignore: unawaited_futures
-          transport.Http.get(Uri.parse('/wrong')); // Wrong URI.
-          // ignore: unawaited_futures
-          transport.Http.delete(requestUri); // Wrong method.
-          await transport.Http.get(requestUri); // Matches.
-          await transport.Http.get(requestUri); // Matches again.
-          expect(MockTransports.http.numPendingRequests, equals(2));
+          'registers a handler for all requests with matching URI and method',
+          () async {
+            final ok = MockResponse.ok();
+            MockTransports.http.when(
+              requestUri,
+              (_) async => ok,
+              method: 'GET',
+            );
+            // ignore: unawaited_futures
+            transport.Http.get(Uri.parse('/wrong')); // Wrong URI.
+            // ignore: unawaited_futures
+            transport.Http.delete(requestUri); // Wrong method.
+            await transport.Http.get(requestUri); // Matches.
+            await transport.Http.get(requestUri); // Matches again.
+            expect(MockTransports.http.numPendingRequests, equals(2));
 
-          await MockTransports.reset();
-        });
+            await MockTransports.reset();
+          },
+        );
 
-        test(
-            'registers a handler for all requests with matching URI and ANY method',
-            () async {
+        test('registers a handler for all requests with matching URI and ANY method', () async {
           final ok = MockResponse.ok();
           MockTransports.http.when(requestUri, (_) async => ok);
           // ignore: unawaited_futures
@@ -310,14 +355,23 @@ void main() {
 
         test('supports all standard methods', () async {
           final ok = MockResponse.ok();
-          MockTransports.http
-              .when(requestUri, (_) async => ok, method: 'DELETE');
+          MockTransports.http.when(
+            requestUri,
+            (_) async => ok,
+            method: 'DELETE',
+          );
           MockTransports.http.when(requestUri, (_) async => ok, method: 'GET');
           MockTransports.http.when(requestUri, (_) async => ok, method: 'HEAD');
-          MockTransports.http
-              .when(requestUri, (_) async => ok, method: 'OPTIONS');
-          MockTransports.http
-              .when(requestUri, (_) async => ok, method: 'PATCH');
+          MockTransports.http.when(
+            requestUri,
+            (_) async => ok,
+            method: 'OPTIONS',
+          );
+          MockTransports.http.when(
+            requestUri,
+            (_) async => ok,
+            method: 'PATCH',
+          );
           MockTransports.http.when(requestUri, (_) async => ok, method: 'POST');
           MockTransports.http.when(requestUri, (_) async => ok, method: 'PUT');
 
@@ -336,13 +390,19 @@ void main() {
           await transport.Http.send('COPY', requestUri);
         });
 
-        test('registers handler that throws to cause request failure',
-            () async {
-          MockTransports.http
-              .when(requestUri, ((_) async => throw Exception()));
-          expect(transport.Http.get(requestUri),
-              throwsA(isA<transport.RequestException>()));
-        });
+        test(
+          'registers handler that throws to cause request failure',
+          () async {
+            MockTransports.http.when(
+              requestUri,
+              ((_) async => throw Exception()),
+            );
+            expect(
+              transport.Http.get(requestUri),
+              throwsA(isA<transport.RequestException>()),
+            );
+          },
+        );
 
         test('registers a handler that can be canceled', () async {
           final ok = MockResponse.ok();
@@ -357,31 +417,45 @@ void main() {
           await MockTransports.reset();
         });
 
-        test('canceling a handler does nothing if handler no longer exists',
-            () async {
-          MockHttpHandler oldHandler = MockTransports.http
-              .when(requestUri, (_) async => MockResponse.notFound());
-          MockTransports.http.when(requestUri, (_) async => MockResponse.ok());
-          expect(() {
-            oldHandler.cancel();
-          }, returnsNormally);
-          await transport.Http.get(requestUri);
+        test(
+          'canceling a handler does nothing if handler no longer exists',
+          () async {
+            MockHttpHandler oldHandler = MockTransports.http.when(
+              requestUri,
+              (_) async => MockResponse.notFound(),
+            );
+            MockTransports.http.when(
+              requestUri,
+              (_) async => MockResponse.ok(),
+            );
+            expect(() {
+              oldHandler.cancel();
+            }, returnsNormally);
+            await transport.Http.get(requestUri);
 
-          // Test the same, but with a specific method.
-          oldHandler = MockTransports.http.when(
-              requestUri, (_) async => MockResponse.notFound(),
-              method: 'DELETE');
-          MockTransports.http.when(requestUri, (_) async => MockResponse.ok(),
-              method: 'DELETE');
-          expect(() {
-            oldHandler.cancel();
-          }, returnsNormally);
-          await transport.Http.get(requestUri);
-        });
+            // Test the same, but with a specific method.
+            oldHandler = MockTransports.http.when(
+              requestUri,
+              (_) async => MockResponse.notFound(),
+              method: 'DELETE',
+            );
+            MockTransports.http.when(
+              requestUri,
+              (_) async => MockResponse.ok(),
+              method: 'DELETE',
+            );
+            expect(() {
+              oldHandler.cancel();
+            }, returnsNormally);
+            await transport.Http.get(requestUri);
+          },
+        );
 
         test('canceling a handler does nothing if handler was reset', () async {
-          MockHttpHandler oldHandler = MockTransports.http
-              .when(requestUri, (_) async => MockResponse.ok());
+          MockHttpHandler oldHandler = MockTransports.http.when(
+            requestUri,
+            (_) async => MockResponse.ok(),
+          );
           await MockTransports.reset();
           expect(() {
             oldHandler.cancel();
@@ -398,29 +472,32 @@ void main() {
 
       group('whenPattern()', () {
         test(
-            'registers a handler for all requests with a matching URI and method',
-            () async {
+          'registers a handler for all requests with a matching URI and method',
+          () async {
+            final ok = MockResponse.ok();
+            MockTransports.http.whenPattern(
+              requestUri.toString(),
+              (_a, _b) async => ok,
+              method: 'GET',
+            );
+            // ignore: unawaited_futures
+            transport.Http.get(Uri.parse('/wrong')); // Wrong URI.
+            // ignore: unawaited_futures
+            transport.Http.delete(requestUri); // Wrong method.
+            await transport.Http.get(requestUri); // Matches.
+            await transport.Http.get(requestUri); // Matches again.
+            expect(MockTransports.http.numPendingRequests, equals(2));
+
+            await MockTransports.reset();
+          },
+        );
+
+        test('registers a handler for all requests with a matching URI and ANY method', () async {
           final ok = MockResponse.ok();
           MockTransports.http.whenPattern(
-              requestUri.toString(), (_a, _b) async => ok,
-              method: 'GET');
-          // ignore: unawaited_futures
-          transport.Http.get(Uri.parse('/wrong')); // Wrong URI.
-          // ignore: unawaited_futures
-          transport.Http.delete(requestUri); // Wrong method.
-          await transport.Http.get(requestUri); // Matches.
-          await transport.Http.get(requestUri); // Matches again.
-          expect(MockTransports.http.numPendingRequests, equals(2));
-
-          await MockTransports.reset();
-        });
-
-        test(
-            'registers a handler for all requests with a matching URI and ANY method',
-            () async {
-          final ok = MockResponse.ok();
-          MockTransports.http
-              .whenPattern(requestUri.toString(), (_a, _b) async => ok);
+            requestUri.toString(),
+            (_a, _b) async => ok,
+          );
           // ignore: unawaited_futures
           transport.Http.get(Uri.parse('/wrong')); // Wrong URI.
           await transport.Http.delete(requestUri); // Matches.
@@ -431,78 +508,92 @@ void main() {
           await MockTransports.reset();
         });
 
-        test('registers a handler that throws to cause request failure',
-            () async {
-          MockTransports.http.whenPattern(
-              requestUri.toString(), ((_a, _b) async => throw Exception()));
-          expect(transport.Http.get(requestUri),
-              throwsA(isA<transport.RequestException>()));
-        });
+        test(
+          'registers a handler that throws to cause request failure',
+          () async {
+            MockTransports.http.whenPattern(
+              requestUri.toString(),
+              ((_a, _b) async => throw Exception()),
+            );
+            expect(
+              transport.Http.get(requestUri),
+              throwsA(isA<transport.RequestException>()),
+            );
+          },
+        );
 
         test(
-            'registers a handler for all requests with a partially matching URI',
-            () async {
-          final pattern = RegExp('https:\/\/(google|github)\.com.*');
-          final ok = MockResponse.ok();
-          MockTransports.http.whenPattern(pattern, (_a, _b) async => ok);
-          // ignore: unawaited_futures
-          transport.Http.get(Uri.parse('/wrong')); // Wrong URI.
-          await transport.Http.get(Uri.parse('https://google.com'));
-          await transport.Http.get(
-              Uri.parse('https://github.com/Workiva/w_transport'));
-          expect(MockTransports.http.numPendingRequests, equals(1));
+          'registers a handler for all requests with a partially matching URI',
+          () async {
+            final pattern = RegExp('https:\/\/(google|github)\.com.*');
+            final ok = MockResponse.ok();
+            MockTransports.http.whenPattern(pattern, (_a, _b) async => ok);
+            // ignore: unawaited_futures
+            transport.Http.get(Uri.parse('/wrong')); // Wrong URI.
+            await transport.Http.get(Uri.parse('https://google.com'));
+            await transport.Http.get(
+              Uri.parse('https://github.com/Workiva/w_transport'),
+            );
+            expect(MockTransports.http.numPendingRequests, equals(1));
 
-          await MockTransports.reset();
-        });
+            await MockTransports.reset();
+          },
+        );
 
-        test('handler should recieve the Match instance from the pattern test',
-            () async {
-          final pattern = RegExp('https:\/\/(google|github)\.com');
-          final matches = <Match>[];
-          MockTransports.http.whenPattern(pattern, (_, match) async {
-            matches.add(match);
-            return MockResponse.ok();
-          });
-          await transport.Http.get(Uri.parse('https://google.com'));
-          await transport.Http.get(Uri.parse('https://github.com'));
+        test(
+          'handler should recieve the Match instance from the pattern test',
+          () async {
+            final pattern = RegExp('https:\/\/(google|github)\.com');
+            final matches = <Match>[];
+            MockTransports.http.whenPattern(pattern, (_, match) async {
+              matches.add(match);
+              return MockResponse.ok();
+            });
+            await transport.Http.get(Uri.parse('https://google.com'));
+            await transport.Http.get(Uri.parse('https://github.com'));
 
-          expect(matches[0].group(0), equals('https://google.com'));
-          expect(matches[0].group(1), equals('google'));
+            expect(matches[0].group(0), equals('https://google.com'));
+            expect(matches[0].group(1), equals('google'));
 
-          expect(matches[1].group(0), equals('https://github.com'));
-          expect(matches[1].group(1), equals('github'));
-        });
+            expect(matches[1].group(0), equals('https://github.com'));
+            expect(matches[1].group(1), equals('github'));
+          },
+        );
 
-        test('registering handlers with identical RegExp patterns should work',
-            () async {
-          final pattern = 'https:\/\/(google|github)\.com';
+        test(
+          'registering handlers with identical RegExp patterns should work',
+          () async {
+            final pattern = 'https:\/\/(google|github)\.com';
 
-          late Match getMatch;
-          MockTransports.http.whenPattern(RegExp(pattern), (_, match) async {
-            getMatch = match;
-            return MockResponse.ok();
-          }, method: 'GET');
+            late Match getMatch;
+            MockTransports.http.whenPattern(RegExp(pattern), (_, match) async {
+              getMatch = match;
+              return MockResponse.ok();
+            }, method: 'GET');
 
-          late Match postMatch;
-          MockTransports.http.whenPattern(RegExp(pattern), (_, match) async {
-            postMatch = match;
-            return MockResponse.ok();
-          }, method: 'POST');
+            late Match postMatch;
+            MockTransports.http.whenPattern(RegExp(pattern), (_, match) async {
+              postMatch = match;
+              return MockResponse.ok();
+            }, method: 'POST');
 
-          await transport.Http.get(Uri.parse('https://google.com'));
-          await transport.Http.post(Uri.parse('https://github.com'));
+            await transport.Http.get(Uri.parse('https://google.com'));
+            await transport.Http.post(Uri.parse('https://github.com'));
 
-          expect(getMatch.group(0), equals('https://google.com'));
-          expect(getMatch.group(1), equals('google'));
+            expect(getMatch.group(0), equals('https://google.com'));
+            expect(getMatch.group(1), equals('google'));
 
-          expect(postMatch.group(0), equals('https://github.com'));
-          expect(postMatch.group(1), equals('github'));
-        });
+            expect(postMatch.group(0), equals('https://github.com'));
+            expect(postMatch.group(1), equals('github'));
+          },
+        );
 
         test('registers a handler that can be canceled', () async {
           final ok = MockResponse.ok();
-          final handler = MockTransports.http
-              .whenPattern(requestUri.toString(), (_a, _b) async => ok);
+          final handler = MockTransports.http.whenPattern(
+            requestUri.toString(),
+            (_a, _b) async => ok,
+          );
           await transport.Http.get(requestUri);
           handler.cancel();
           // ignore: unawaited_futures
@@ -513,33 +604,45 @@ void main() {
           await MockTransports.reset();
         });
 
-        test('canceling a handler does nothing if handler no longer exists',
-            () async {
-          MockHttpHandler oldHandler = MockTransports.http.whenPattern(
-              requestUri.toString(), (_a, _b) async => MockResponse.notFound());
-          MockTransports.http.whenPattern(
-              requestUri.toString(), (_a, _b) async => MockResponse.ok());
-          expect(() {
-            oldHandler.cancel();
-          }, returnsNormally);
-          await transport.Http.get(requestUri);
+        test(
+          'canceling a handler does nothing if handler no longer exists',
+          () async {
+            MockHttpHandler oldHandler = MockTransports.http.whenPattern(
+              requestUri.toString(),
+              (_a, _b) async => MockResponse.notFound(),
+            );
+            MockTransports.http.whenPattern(
+              requestUri.toString(),
+              (_a, _b) async => MockResponse.ok(),
+            );
+            expect(() {
+              oldHandler.cancel();
+            }, returnsNormally);
+            await transport.Http.get(requestUri);
 
-          // Test the same, but with a specific method.
-          oldHandler = MockTransports.http.whenPattern(
-              requestUri.toString(), (_a, _b) async => MockResponse.notFound(),
-              method: 'DELETE');
-          MockTransports.http.whenPattern(
-              requestUri.toString(), (_a, _b) async => MockResponse.ok(),
-              method: 'DELETE');
-          expect(() {
-            oldHandler.cancel();
-          }, returnsNormally);
-          await transport.Http.get(requestUri);
-        });
+            // Test the same, but with a specific method.
+            oldHandler = MockTransports.http.whenPattern(
+              requestUri.toString(),
+              (_a, _b) async => MockResponse.notFound(),
+              method: 'DELETE',
+            );
+            MockTransports.http.whenPattern(
+              requestUri.toString(),
+              (_a, _b) async => MockResponse.ok(),
+              method: 'DELETE',
+            );
+            expect(() {
+              oldHandler.cancel();
+            }, returnsNormally);
+            await transport.Http.get(requestUri);
+          },
+        );
 
         test('canceling a handler does nothing if handler was reset', () async {
           MockHttpHandler oldHandler = MockTransports.http.whenPattern(
-              requestUri.toString(), (_a, _b) async => MockResponse.ok());
+            requestUri.toString(),
+            (_a, _b) async => MockResponse.ok(),
+          );
           await MockTransports.reset();
           expect(() {
             oldHandler.cancel();
@@ -559,25 +662,35 @@ void main() {
       group('hasHandlerForRequest()', () {
         test('returns true if there is a matching expectation', () async {
           MockTransports.http.expect('GET', requestUri);
-          expect(MockHttpInternal.hasHandlerForRequest('GET', requestUri, {}),
-              isTrue);
+          expect(
+            MockHttpInternal.hasHandlerForRequest('GET', requestUri, {}),
+            isTrue,
+          );
           await MockTransports.reset();
         });
 
         test('returns true if there is a matching handler', () async {
           MockTransports.http.when(
-              requestUri, (FinalizedRequest request) async => MockResponse.ok(),
-              method: 'GET');
-          expect(MockHttpInternal.hasHandlerForRequest('GET', requestUri, {}),
-              isTrue);
+            requestUri,
+            (FinalizedRequest request) async => MockResponse.ok(),
+            method: 'GET',
+          );
+          expect(
+            MockHttpInternal.hasHandlerForRequest('GET', requestUri, {}),
+            isTrue,
+          );
           await MockTransports.reset();
         });
 
-        test('returns false if there are no matching expectations nor handlers',
-            () {
-          expect(MockHttpInternal.hasHandlerForRequest('GET', requestUri, {}),
-              isFalse);
-        });
+        test(
+          'returns false if there are no matching expectations nor handlers',
+          () {
+            expect(
+              MockHttpInternal.hasHandlerForRequest('GET', requestUri, {}),
+              isFalse,
+            );
+          },
+        );
       });
     });
   });

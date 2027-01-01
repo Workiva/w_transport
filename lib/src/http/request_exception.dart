@@ -35,8 +35,13 @@ class RequestException implements Exception {
 
   /// Construct a new instance of [RequestException] using information from
   /// an HTTP request and response.
-  RequestException(this.method, this.uri, this.request, this.response,
-      [this.error]);
+  RequestException(
+    this.method,
+    this.uri,
+    this.request,
+    this.response, [
+    this.error,
+  ]);
 
   /// Descriptive error message that includes the request method & URL and the
   /// response status.

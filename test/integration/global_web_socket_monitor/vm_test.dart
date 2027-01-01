@@ -31,8 +31,10 @@ void main() {
 
   group(naming.toString(), () {
     Future<transport.WebSocket?> connect(Uri uri) =>
-        transport.WebSocket.connect(uri,
-            transportPlatform: vmTransportPlatform);
+        transport.WebSocket.connect(
+          uri,
+          transportPlatform: vmTransportPlatform,
+        );
 
     runCommonGlobalWebSocketMonitorIntegrationTests(connect);
 

@@ -52,17 +52,21 @@ class SockJSWrapperWebSocket extends CommonWebSocket implements WebSocket {
     // listen for errors.
   }
 
-  static Future<WebSocket> connect(Uri uri,
-      {bool debug = false,
-      bool noCredentials = false,
-      List<String>? protocolsWhitelist,
-      Duration? timeout}) async {
+  static Future<WebSocket> connect(
+    Uri uri, {
+    bool debug = false,
+    bool noCredentials = false,
+    List<String>? protocolsWhitelist,
+    Duration? timeout,
+  }) async {
     Uri sockjsUri = uri.scheme == 'ws'
         ? uri.replace(scheme: 'http')
         : uri.replace(scheme: 'https');
     // TODO: pass `debug`, `noCredentials`, and `timeout` through when possible.
-    final client = SockJSClient(sockjsUri,
-        options: SockJSOptions(transports: protocolsWhitelist));
+    final client = SockJSClient(
+      sockjsUri,
+      options: SockJSOptions(transports: protocolsWhitelist),
+    );
 
     // Listen for and store the close event. This will determine whether or
     // not the socket connected successfully, and will also be used later
@@ -78,24 +82,29 @@ class SockJSWrapperWebSocket extends CommonWebSocket implements WebSocket {
     // need to manually manage this subscription.
     client.onOpen.listen((event) {
       connected.complete();
-      emitWebSocketConnectEvent(newWebSocketConnectEvent(
-        url: uri.toString(),
-        wasSuccessful: true,
-        debugUrl: event.debugUrl.toString(),
-        sockJsProtocolsWhitelist: protocolsWhitelist,
-        sockJsSelectedProtocol: event.transport,
-      ));
+      emitWebSocketConnectEvent(
+        newWebSocketConnectEvent(
+          url: uri.toString(),
+          wasSuccessful: true,
+          debugUrl: event.debugUrl.toString(),
+          sockJsProtocolsWhitelist: protocolsWhitelist,
+          sockJsSelectedProtocol: event.transport,
+        ),
+      );
     });
     // ignore: unawaited_futures
     closed.future.then((_) {
       if (!connected.isCompleted) {
-        connected
-            .completeError(WebSocketException('Could not connect to $uri'));
-        emitWebSocketConnectEvent(newWebSocketConnectEvent(
-          url: uri.toString(),
-          wasSuccessful: false,
-          sockJsProtocolsWhitelist: protocolsWhitelist,
-        ));
+        connected.completeError(
+          WebSocketException('Could not connect to $uri'),
+        );
+        emitWebSocketConnectEvent(
+          newWebSocketConnectEvent(
+            url: uri.toString(),
+            wasSuccessful: false,
+            sockJsProtocolsWhitelist: protocolsWhitelist,
+          ),
+        );
       }
     });
 
@@ -147,7 +156,8 @@ class SockJSWrapperWebSocket extends CommonWebSocket implements WebSocket {
   void validateOutgoingData(Object data) {
     if (data is! String) {
       throw ArgumentError(
-          'WSocket data type must be a String when using SockJS.');
+        'WSocket data type must be a String when using SockJS.',
+      );
     }
   }
 }

@@ -29,8 +29,12 @@ void main() {
   group(naming.toString(), () {
     group('MockResponse', () {
       test('custom constructor', () async {
-        final response = MockResponse(100,
-            statusText: 'custom', headers: {'x-custom': 'value'}, body: 'data');
+        final response = MockResponse(
+          100,
+          statusText: 'custom',
+          headers: {'x-custom': 'value'},
+          body: 'data',
+        );
         expect(response.status, equals(100));
         expect(response.statusText, equals('custom'));
         expect(response.headers['x-custom'], equals('value'));
@@ -119,10 +123,13 @@ void main() {
 
       test('content-type', () {
         final response = MockResponse.ok(
-            headers: {'content-type': 'application/json; charset=utf-8'});
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
         expect(response.contentType!.mimeType, equals('application/json'));
         expect(
-            response.contentType!.parameters, containsPair('charset', 'utf-8'));
+          response.contentType!.parameters,
+          containsPair('charset', 'utf-8'),
+        );
       });
 
       test('replace', () {
@@ -137,10 +144,12 @@ void main() {
           Stream.fromIterable([utf8.encode(body)]);
 
       test('custom constructor', () async {
-        final response = MockStreamedResponse(100,
-            statusText: 'custom',
-            headers: {'x-custom': 'value'},
-            byteStream: toByteStream('data'));
+        final response = MockStreamedResponse(
+          100,
+          statusText: 'custom',
+          headers: {'x-custom': 'value'},
+          byteStream: toByteStream('data'),
+        );
         expect(response.status, equals(100));
         expect(response.statusText, equals('custom'));
         expect(response.headers['x-custom'], equals('value'));
@@ -207,23 +216,29 @@ void main() {
       });
 
       test('should support byteStream body', () async {
-        final response =
-            MockStreamedResponse(200, byteStream: toByteStream('body'));
+        final response = MockStreamedResponse(
+          200,
+          byteStream: toByteStream('body'),
+        );
         expect(utf8.decode(await response.body.toBytes()), equals('body'));
       });
 
       test('content-length', () {
-        final response =
-            MockStreamedResponse.ok(headers: {'content-length': '5'});
+        final response = MockStreamedResponse.ok(
+          headers: {'content-length': '5'},
+        );
         expect(response.contentLength, equals(5));
       });
 
       test('content-type', () {
         final response = MockStreamedResponse.ok(
-            headers: {'content-type': 'application/json; charset=utf-8'});
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
         expect(response.contentType!.mimeType, equals('application/json'));
         expect(
-            response.contentType!.parameters, containsPair('charset', 'utf-8'));
+          response.contentType!.parameters,
+          containsPair('charset', 'utf-8'),
+        );
       });
 
       test('encoding', () {

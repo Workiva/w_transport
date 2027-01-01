@@ -28,18 +28,23 @@ void runStreamedRequestSuite([transport.TransportPlatform? transportPlatform]) {
           transport.StreamedRequest(transportPlatform: transportPlatform)
             ..uri = IntegrationPaths.reflectEndpointUri
             ..contentLength = 0;
-      final response =
-          await emptyRequest.post(uri: IntegrationPaths.reflectEndpointUri);
-      final contentLength =
-          int.parse(response.body.asJson()['headers']['content-length']);
-      expect(contentLength, equals(0),
-          reason:
-              'Empty streamed plain-text request\'s content-length should be 0.');
+      final response = await emptyRequest.post(
+        uri: IntegrationPaths.reflectEndpointUri,
+      );
+      final contentLength = int.parse(
+        response.body.asJson()['headers']['content-length'],
+      );
+      expect(
+        contentLength,
+        equals(0),
+        reason:
+            'Empty streamed plain-text request\'s content-length should be 0.',
+      );
 
       final chunks = <List<int>>[
         utf8.encode('chunk1'),
         utf8.encode('chunk2'),
-        utf8.encode('chunk3')
+        utf8.encode('chunk3'),
       ];
       int size = 0;
       for (final chunk in chunks) {
@@ -51,11 +56,14 @@ void runStreamedRequestSuite([transport.TransportPlatform? transportPlatform]) {
             ..body = Stream.fromIterable(chunks)
             ..contentLength = size;
       final response2 = await nonEmptyRequest.post();
-      final contentLength2 =
-          int.parse(response2.body.asJson()['headers']['content-length']);
-      expect(contentLength2, equals(size),
-          reason:
-              'Non-empty streamed plain-text request\'s content-length should be greater than 0.');
+      final contentLength2 = int.parse(
+        response2.body.asJson()['headers']['content-length'],
+      );
+      expect(
+        contentLength2,
+        equals(size),
+        reason: 'Non-empty streamed plain-text request\'s content-length should be greater than 0.',
+      );
     });
 
     test('content-type should be set automatically', () async {
@@ -65,8 +73,9 @@ void runStreamedRequestSuite([transport.TransportPlatform? transportPlatform]) {
             ..body = Stream.fromIterable([])
             ..contentLength = 0;
       final response = await request.post();
-      final contentType =
-          MediaType.parse(response.body.asJson()['headers']['content-type']);
+      final contentType = MediaType.parse(
+        response.body.asJson()['headers']['content-type'],
+      );
       expect(contentType.mimeType, equals('text/plain'));
     });
 
@@ -79,8 +88,9 @@ void runStreamedRequestSuite([transport.TransportPlatform? transportPlatform]) {
             ..contentLength = 0
             ..contentType = contentType;
       final response = await request.post();
-      final reflectedContentType =
-          MediaType.parse(response.body.asJson()['headers']['content-type']);
+      final reflectedContentType = MediaType.parse(
+        response.body.asJson()['headers']['content-type'],
+      );
       expect(reflectedContentType.mimeType, equals(contentType.mimeType));
     });
 

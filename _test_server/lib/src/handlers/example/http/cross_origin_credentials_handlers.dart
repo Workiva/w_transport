@@ -24,7 +24,7 @@ String pathPrefix = '/http/cross_origin_credentials';
 
 Map<String, Handler> exampleHttpCrossOriginCredentialsRoutes = {
   '$pathPrefix/session': SessionHandler(),
-  '$pathPrefix/credentialed': CredentialedRequestHandler()
+  '$pathPrefix/credentialed': CredentialedRequestHandler(),
 };
 
 String? session;
@@ -63,8 +63,9 @@ class SessionHandler extends Handler {
   Future<Null> get(HttpRequest request) async {
     request.response.statusCode = HttpStatus.ok;
     setCorsHeaders(request);
-    request.response
-        .write(json.encode({'authenticated': isValidSession(request)}));
+    request.response.write(
+      json.encode({'authenticated': isValidSession(request)}),
+    );
   }
 
   @override
@@ -102,8 +103,9 @@ class CredentialedRequestHandler extends Handler {
     if (isValidSession(request)) {
       request.response.statusCode = HttpStatus.ok;
       setCorsHeaders(request);
-      request.response
-          .write('Session verified, credentialed request successful!');
+      request.response.write(
+        'Session verified, credentialed request successful!',
+      );
     } else {
       request.response.statusCode = HttpStatus.unauthorized;
       setCorsHeaders(request);

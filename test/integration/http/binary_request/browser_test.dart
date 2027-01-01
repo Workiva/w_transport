@@ -34,9 +34,9 @@ void main() {
     runBinaryRequestSuite(browserTransportPlatform);
 
     test('underlying HttpRequest configuration', () async {
-      final request =
-          transport.BinaryRequest(transportPlatform: browserTransportPlatform)
-            ..uri = IntegrationPaths.reflectEndpointUri;
+      final request = transport.BinaryRequest(
+        transportPlatform: browserTransportPlatform,
+      )..uri = IntegrationPaths.reflectEndpointUri;
       request.configure((request) async {
         HttpRequest xhr = request as HttpRequest;
         xhr.setRequestHeader('x-configured', 'true');

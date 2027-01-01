@@ -57,7 +57,7 @@ void main() {
         }, method: 'DELETE');
         await Future.wait([
           transport.Http.delete(requestUri, withCredentials: true),
-          c.future
+          c.future,
         ]);
       });
 
@@ -76,8 +76,10 @@ void main() {
           }
           return MockResponse.ok();
         }, method: 'GET');
-        await Future.wait(
-            [transport.Http.get(requestUri, withCredentials: true), c.future]);
+        await Future.wait([
+          transport.Http.get(requestUri, withCredentials: true),
+          c.future,
+        ]);
       });
 
       test('HEAD', () async {
@@ -95,8 +97,10 @@ void main() {
           }
           return MockResponse.ok();
         }, method: 'HEAD');
-        await Future.wait(
-            [transport.Http.head(requestUri, withCredentials: true), c.future]);
+        await Future.wait([
+          transport.Http.head(requestUri, withCredentials: true),
+          c.future,
+        ]);
       });
 
       test('OPTIONS', () async {
@@ -116,7 +120,7 @@ void main() {
         }, method: 'OPTIONS');
         await Future.wait([
           transport.Http.options(requestUri, withCredentials: true),
-          c.future
+          c.future,
         ]);
       });
 
@@ -149,7 +153,7 @@ void main() {
         }, method: 'PATCH');
         await Future.wait([
           transport.Http.patch(requestUri, withCredentials: true),
-          c.future
+          c.future,
         ]);
       });
 
@@ -180,8 +184,10 @@ void main() {
           }
           return MockResponse.ok();
         }, method: 'POST');
-        await Future.wait(
-            [transport.Http.post(requestUri, withCredentials: true), c.future]);
+        await Future.wait([
+          transport.Http.post(requestUri, withCredentials: true),
+          c.future,
+        ]);
       });
 
       test('PUT', () async {
@@ -211,8 +217,10 @@ void main() {
           }
           return MockResponse.ok();
         }, method: 'PUT');
-        await Future.wait(
-            [transport.Http.put(requestUri, withCredentials: true), c.future]);
+        await Future.wait([
+          transport.Http.put(requestUri, withCredentials: true),
+          c.future,
+        ]);
       });
 
       test('custom method', () async {
@@ -244,7 +252,7 @@ void main() {
         }, method: 'COPY');
         await Future.wait([
           transport.Http.send('COPY', requestUri, withCredentials: true),
-          c.future
+          c.future,
         ]);
       });
     });

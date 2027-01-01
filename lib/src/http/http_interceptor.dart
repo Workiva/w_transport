@@ -85,7 +85,8 @@ class Pathway<T> {
       } else if (result is T) {
         payload = result;
       } else {
-        final msg = 'Interceptor returned a value of the incorrect type.\n'
+        final msg =
+            'Interceptor returned a value of the incorrect type.\n'
             '  Expected: ${T.runtimeType}\n'
             '  Actual:   ${result.runtimeType}';
         throw Exception(msg);

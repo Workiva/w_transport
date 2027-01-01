@@ -96,17 +96,21 @@ abstract class CommonWebSocket extends Stream implements WebSocket {
 
     // Outgoing communication will be handled by this stream controller.
     _outgoing = StreamController<dynamic>();
-    _outgoing.stream.listen(onOutgoingData as void Function(dynamic)?,
-        onError: onOutgoingError, onDone: onOutgoingDone);
+    _outgoing.stream.listen(
+      onOutgoingData as void Function(dynamic)?,
+      onError: onOutgoingError,
+      onDone: onOutgoingDone,
+    );
 
     // Map events from the underlying socket to the incoming controller.
     // It is important to have handlers for start/stop/pause/resume so that the
     // controller properly respects the StreamSubscription API.
     _incoming = StreamController<dynamic>(
-        onListen: onIncomingListen,
-        onPause: onIncomingPause,
-        onResume: onIncomingResume,
-        onCancel: onIncomingCancel);
+      onListen: onIncomingListen,
+      onPause: onIncomingPause,
+      onResume: onIncomingResume,
+      onCancel: onIncomingCancel,
+    );
   }
 
   /// Future that resolves when this WebSocket connection has completely closed.
@@ -160,14 +164,25 @@ abstract class CommonWebSocket extends Stream implements WebSocket {
   }
 
   @override
-  StreamSubscription listen(void onData(dynamic event)?,
-      {Function? onError, void onDone()?, bool? cancelOnError}) {
+  StreamSubscription listen(
+    void onData(dynamic event)?, {
+    Function? onError,
+    void onDone()?,
+    bool? cancelOnError,
+  }) {
     // ignore: cancel_subscriptions
-    final sub = _incoming.stream
-        .listen(onData, onError: onError, cancelOnError: cancelOnError);
-    _incomingSubscription = WSocketSubscription(sub, onDone, onCancel: () {
-      _incomingSubscription = null;
-    });
+    final sub = _incoming.stream.listen(
+      onData,
+      onError: onError,
+      cancelOnError: cancelOnError,
+    );
+    _incomingSubscription = WSocketSubscription(
+      sub,
+      onDone,
+      onCancel: () {
+        _incomingSubscription = null;
+      },
+    );
     return _incomingSubscription!;
   }
 
@@ -229,8 +244,12 @@ abstract class CommonWebSocket extends Stream implements WebSocket {
 
   /// Shuts down the connection to the underling WebSocket. The outgoing
   /// `StreamController` is closed and the WebSocket is closed.
-  void shutDown(
-      {int? code, Object? error, String? reason, StackTrace? stackTrace}) {
+  void shutDown({
+    int? code,
+    Object? error,
+    String? reason,
+    StackTrace? stackTrace,
+  }) {
     if (isClosed) return;
     isClosed = true;
 

@@ -57,9 +57,7 @@ class FileTransferListComponent extends UiComponent2<FileTransferListProps> {
 
     return (Dom.ul()
       ..modifyProps(addUnconsumedDomProps)
-      ..className = classes.toClassName())(
-      _renderFileTransferItems(),
-    );
+      ..className = classes.toClassName())(_renderFileTransferItems());
   }
 
   List<ReactElement> _renderFileTransferItems() {

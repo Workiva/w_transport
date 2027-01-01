@@ -34,9 +34,9 @@ void main() {
     runPlainTextRequestSuite(browserTransportPlatform);
 
     test('underlying HttpRequest configuration', () async {
-      final request =
-          transport.Request(transportPlatform: browserTransportPlatform)
-            ..uri = IntegrationPaths.reflectEndpointUri;
+      final request = transport.Request(
+        transportPlatform: browserTransportPlatform,
+      )..uri = IntegrationPaths.reflectEndpointUri;
       request.configure((request) async {
         HttpRequest xhr = request as HttpRequest;
         xhr.setRequestHeader('x-configured', 'true');

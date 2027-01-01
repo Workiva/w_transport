@@ -36,26 +36,32 @@ void main() {
 
     group('MultipartRequest', () {
       test('underlying HttpRequest configuration', () async {
-        final request = transport.MultipartRequest(
-            transportPlatform: browserTransportPlatform)
-          ..uri = IntegrationPaths.reflectEndpointUri
-          ..fields['field'] = 'value';
+        final request =
+            transport.MultipartRequest(
+                transportPlatform: browserTransportPlatform,
+              )
+              ..uri = IntegrationPaths.reflectEndpointUri
+              ..fields['field'] = 'value';
         request.configure((request) async {
           HttpRequest xhr = request as HttpRequest;
           xhr.setRequestHeader('x-configured', 'true');
         });
         final response = await request.get();
         expect(
-            response.body.asJson()['headers']['x-configured'], equals('true'));
+          response.body.asJson()['headers']['x-configured'],
+          equals('true'),
+        );
       });
 
       group('withCredentials', () {
         test('set to true (MultipartRequest)', () async {
-          final request = transport.MultipartRequest(
-              transportPlatform: browserTransportPlatform)
-            ..uri = IntegrationPaths.pingEndpointUri
-            ..fields['field'] = 'value'
-            ..withCredentials = true;
+          final request =
+              transport.MultipartRequest(
+                  transportPlatform: browserTransportPlatform,
+                )
+                ..uri = IntegrationPaths.pingEndpointUri
+                ..fields['field'] = 'value'
+                ..withCredentials = true;
           request.configure((request) async {
             HttpRequest xhr = request as HttpRequest;
             expect(xhr.withCredentials, isTrue);
@@ -64,11 +70,13 @@ void main() {
         });
 
         test('set to false (MultipartRequest)', () async {
-          final request = transport.MultipartRequest(
-              transportPlatform: browserTransportPlatform)
-            ..uri = IntegrationPaths.pingEndpointUri
-            ..fields['field'] = 'value'
-            ..withCredentials = false;
+          final request =
+              transport.MultipartRequest(
+                  transportPlatform: browserTransportPlatform,
+                )
+                ..uri = IntegrationPaths.pingEndpointUri
+                ..fields['field'] = 'value'
+                ..withCredentials = false;
           request.configure((request) async {
             HttpRequest xhr = request as HttpRequest;
             expect(xhr.withCredentials, isFalse);
@@ -79,7 +87,8 @@ void main() {
 
       test('setting content-length is unsupported', () {
         final request = transport.MultipartRequest(
-            transportPlatform: browserTransportPlatform);
+          transportPlatform: browserTransportPlatform,
+        );
         expect(() {
           request.contentLength = 10;
         }, throwsUnsupportedError);
@@ -87,17 +96,19 @@ void main() {
 
       test('setting body in request dispatcher is unsupported', () async {
         final request = transport.MultipartRequest(
-            transportPlatform: browserTransportPlatform)
-          ..uri = IntegrationPaths.reflectEndpointUri;
+          transportPlatform: browserTransportPlatform,
+        )..uri = IntegrationPaths.reflectEndpointUri;
         expect(request.post(body: 'invalid'), throwsUnsupportedError);
       });
 
       test('should support Blob file', () async {
         final blob = Blob([utf8.encode('file')]);
-        final request = transport.MultipartRequest(
-            transportPlatform: browserTransportPlatform)
-          ..uri = IntegrationPaths.reflectEndpointUri
-          ..files['blob'] = blob;
+        final request =
+            transport.MultipartRequest(
+                transportPlatform: browserTransportPlatform,
+              )
+              ..uri = IntegrationPaths.reflectEndpointUri
+              ..files['blob'] = blob;
         await request.post();
       });
 
@@ -107,8 +118,8 @@ void main() {
 
       test('clone()', () {
         final orig = transport.MultipartRequest(
-            transportPlatform: browserTransportPlatform)
-          ..fields = {'field1': 'value1'};
+          transportPlatform: browserTransportPlatform,
+        )..fields = {'field1': 'value1'};
         final clone = orig.clone();
         expect(clone.fields, equals(orig.fields));
       });

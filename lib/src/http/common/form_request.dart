@@ -26,10 +26,10 @@ import 'package:w_transport/src/transport_platform.dart';
 
 abstract class CommonFormRequest extends CommonRequest implements FormRequest {
   CommonFormRequest(TransportPlatform? transportPlatform)
-      : super(transportPlatform);
+    : super(transportPlatform);
   // ignore: deprecated_member_use_from_same_package
   CommonFormRequest.fromClient(Client wTransportClient, client)
-      : super.fromClient(wTransportClient, client);
+    : super.fromClient(wTransportClient, client);
 
   Map<String, dynamic> _fields = {};
 
@@ -38,7 +38,10 @@ abstract class CommonFormRequest extends CommonRequest implements FormRequest {
 
   @override
   MediaType get defaultContentType => MediaType(
-      'application', 'x-www-form-urlencoded', {'charset': encoding.name});
+    'application',
+    'x-www-form-urlencoded',
+    {'charset': encoding.name},
+  );
 
   @override
   Map<String, dynamic> get fields =>
@@ -53,8 +56,10 @@ abstract class CommonFormRequest extends CommonRequest implements FormRequest {
   Uint8List get _encodedQuery {
     fields.forEach((key, value) {
       if (value is! String && value is! Iterable<String>) {
-        throw ArgumentError('FormRequest: value of "$key" field must be of '
-            'type `String` or `Iterable<String>`');
+        throw ArgumentError(
+          'FormRequest: value of "$key" field must be of '
+          'type `String` or `Iterable<String>`',
+        );
       }
     });
     return encoding.encode(http_utils.mapToQuery(fields, encoding: encoding))
@@ -74,10 +79,16 @@ abstract class CommonFormRequest extends CommonRequest implements FormRequest {
         fields = body;
       } else {
         throw ArgumentError.value(
-            body, 'body', 'Body must be of type Map<String, dynamic>');
+          body,
+          'body',
+          'Body must be of type Map<String, dynamic>',
+        );
       }
     }
-    return HttpBody.fromBytes(contentType, _encodedQuery,
-        fallbackEncoding: encoding);
+    return HttpBody.fromBytes(
+      contentType,
+      _encodedQuery,
+      fallbackEncoding: encoding,
+    );
   }
 }

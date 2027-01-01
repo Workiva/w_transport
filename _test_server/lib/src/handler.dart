@@ -68,11 +68,15 @@ abstract class Handler {
 
   /// Enable Cross Origin Resource Sharing support.
   /// Call this in the sub-class constructor.
-  void enableCors(
-      {bool credentials = true, List<String>? methods, String? origin}) {
+  void enableCors({
+    bool credentials = true,
+    List<String>? methods,
+    String? origin,
+  }) {
     _corsEnabled = true;
     _credentialsAllowed = credentials == true;
-    _allowedMethods = methods ??
+    _allowedMethods =
+        methods ??
         [
           'COPY',
           'DELETE',
@@ -82,7 +86,7 @@ abstract class Handler {
           'PATCH',
           'POST',
           'PUT',
-          'TRACE'
+          'TRACE',
         ];
     _allowedOrigin = origin;
   }

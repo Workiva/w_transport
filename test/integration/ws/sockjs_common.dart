@@ -26,8 +26,10 @@ import 'common.dart';
 
 const _sockjsPort = 8026;
 
-void runCommonSockJSSuite(List<String> protocolsToTest,
-    {bool usingSockjsPort = true}) {
+void runCommonSockJSSuite(
+  List<String> protocolsToTest, {
+  bool usingSockjsPort = true,
+}) {
   final naming = Naming()
     ..platform = usingSockjsPort
         ? platformBrowserSockjsPort
@@ -37,12 +39,18 @@ void runCommonSockJSSuite(List<String> protocolsToTest,
 
   for (final protocol in protocolsToTest) {
     group('$naming (protocol=$protocol)', () {
-      connect(Uri uri, String protocol) => transport.WebSocket.connect(uri,
-          transportPlatform: BrowserTransportPlatformWithSockJS(
-              sockJSNoCredentials: true, sockJSProtocolsWhitelist: [protocol]));
+      connect(Uri uri, String protocol) => transport.WebSocket.connect(
+        uri,
+        transportPlatform: BrowserTransportPlatformWithSockJS(
+          sockJSNoCredentials: true,
+          sockJSProtocolsWhitelist: [protocol],
+        ),
+      );
 
       runCommonWebSocketIntegrationTests(
-          connect: (Uri uri) => connect(uri, protocol), port: _sockjsPort);
+        connect: (Uri uri) => connect(uri, protocol),
+        port: _sockjsPort,
+      );
 
       final echoUri = IntegrationPaths.echoUri.replace(port: _sockjsPort);
       final pingUri = IntegrationPaths.pingUri.replace(port: _sockjsPort);

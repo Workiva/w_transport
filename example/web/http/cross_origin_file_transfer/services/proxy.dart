@@ -20,8 +20,9 @@ void toggleProxy({bool enabled = false}) {
 }
 
 String getServerUrl() {
-  final base =
-      proxyEnabled ? 'http://localhost:8024/proxy' : 'http://localhost:8024';
+  final base = proxyEnabled
+      ? 'http://localhost:8024/proxy'
+      : 'http://localhost:8024';
   return '$base/http/cross_origin_file_transfer';
 }
 

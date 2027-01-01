@@ -28,7 +28,8 @@ import 'package:w_transport/src/mocks/mock_transports.dart'
     show MockHttpInternal;
 
 // ignore: deprecated_member_use_from_same_package
-abstract mixin class MockRequestMixin implements MockBaseRequest, CommonRequest {
+abstract mixin class MockRequestMixin
+    implements MockBaseRequest, CommonRequest {
   Completer<Null> _canceled = Completer<Null>();
   bool _mockHandlersRegistered = false;
   Completer<BaseResponse> _response = Completer<BaseResponse>();
@@ -101,8 +102,9 @@ abstract mixin class MockRequestMixin implements MockBaseRequest, CommonRequest 
 
   @override
   Future<BaseResponse> sendRequestAndFetchResponse(
-      FinalizedRequest finalizedRequest,
-      {bool streamResponse = false}) async {
+    FinalizedRequest finalizedRequest, {
+    bool streamResponse = false,
+  }) async {
     _streamResponse = streamResponse == true;
     _sent.complete(finalizedRequest);
 
@@ -132,31 +134,35 @@ abstract mixin class MockRequestMixin implements MockBaseRequest, CommonRequest 
       if (_streamResponse && resp is Response) {
         final standardResponse = resp as Response;
         resp = StreamedResponse.fromByteStream(
-            standardResponse.status,
-            standardResponse.statusText,
-            standardResponse.headers,
-            Stream.fromIterable([standardResponse.body.asBytes()]));
+          standardResponse.status,
+          standardResponse.statusText,
+          standardResponse.headers,
+          Stream.fromIterable([standardResponse.body.asBytes()]),
+        );
       }
       if (!_streamResponse && resp is StreamedResponse) {
         final streamedResponse = resp as StreamedResponse;
         resp = Response.fromBytes(
-            streamedResponse.status,
-            streamedResponse.statusText,
-            streamedResponse.headers,
-            await streamedResponse.body.toBytes());
+          streamedResponse.status,
+          streamedResponse.statusText,
+          streamedResponse.headers,
+          await streamedResponse.body.toBytes(),
+        );
       }
 
       if (resp is StreamedResponse) {
         final streamedResponse = resp as StreamedResponse;
         final progressListener = http_utils.ByteStreamProgressListener(
-            streamedResponse.body.byteStream,
-            total: streamedResponse.contentLength);
+          streamedResponse.body.byteStream,
+          total: streamedResponse.contentLength,
+        );
         progressListener.progressStream.listen(downloadProgressController.add);
         resp = StreamedResponse.fromByteStream(
-            streamedResponse.status,
-            streamedResponse.statusText,
-            streamedResponse.headers,
-            progressListener.byteStream);
+          streamedResponse.status,
+          streamedResponse.statusText,
+          streamedResponse.headers,
+          progressListener.byteStream,
+        );
       } else {
         final standardResponse = resp as Response;
         final total = standardResponse.body.asBytes().length;
@@ -171,8 +177,9 @@ abstract mixin class MockRequestMixin implements MockBaseRequest, CommonRequest 
   void completeError({Object? error, BaseResponse? response}) {
     // Defer the "fetching" of the response until the request has been sent.
     onSent.then((_) {
-      _response
-          .completeError(RequestException(method, uri, this, response, error));
+      _response.completeError(
+        RequestException(method, uri, this, response, error),
+      );
     });
   }
 

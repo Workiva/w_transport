@@ -74,8 +74,11 @@ abstract class RequestDispatchers {
   /// If [body] is given, it must be of valid type for the type of request being
   /// sent. For example, if sending a JSON request using the [JsonRequest],
   /// [body] must be a JSON-encodable Map or List.
-  Future<Response> patch(
-      {dynamic body, Map<String, String>? headers, Uri? uri});
+  Future<Response> patch({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  });
 
   /// Send a POST request.
   ///
@@ -114,8 +117,12 @@ abstract class RequestDispatchers {
   /// If [body] is given, it must be of valid type for the type of request being
   /// sent. For example, if sending a JSON request using the [JsonRequest],
   /// [body] must be a JSON-encodable Map or List.
-  Future<Response> send(String? method,
-      {dynamic body, Map<String, String>? headers, Uri? uri});
+  Future<Response> send(
+    String? method, {
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  });
 
   /// Send a DELETE request. The response will be streamed, meaning the body
   /// will be available asynchronously. This is useful for large response bodies
@@ -126,8 +133,10 @@ abstract class RequestDispatchers {
   ///
   /// If [headers] are given, they will be merged with the set of headers
   /// already defined on the [BaseRequest].
-  Future<StreamedResponse> streamDelete(
-      {Map<String, String>? headers, Uri? uri});
+  Future<StreamedResponse> streamDelete({
+    Map<String, String>? headers,
+    Uri? uri,
+  });
 
   /// Send a GET request. The response will be streamed, meaning the body will
   /// be available asynchronously. This is useful for large response bodies or
@@ -160,8 +169,10 @@ abstract class RequestDispatchers {
   ///
   /// If [headers] are given, they will be merged with the set of headers
   /// already defined on the [BaseRequest].
-  Future<StreamedResponse> streamOptions(
-      {Map<String, String>? headers, Uri? uri});
+  Future<StreamedResponse> streamOptions({
+    Map<String, String>? headers,
+    Uri? uri,
+  });
 
   /// Send a PATCH request. The response will be streamed, meaning the body will
   /// be available asynchronously. This is useful for large response bodies or
@@ -176,8 +187,11 @@ abstract class RequestDispatchers {
   /// If [body] is given, it must be of valid type for the type of request being
   /// sent. For example, if sending a JSON request using the [JsonRequest],
   /// [body] must be a JSON-encodable Map or List.
-  Future<StreamedResponse> streamPatch(
-      {dynamic body, Map<String, String>? headers, Uri? uri});
+  Future<StreamedResponse> streamPatch({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  });
 
   /// Send a POST request. The response will be streamed, meaning the body will
   /// be available asynchronously. This is useful for large response bodies or
@@ -192,8 +206,11 @@ abstract class RequestDispatchers {
   /// If [body] is given, it must be of valid type for the type of request being
   /// sent. For example, if sending a JSON request using the [JsonRequest],
   /// [body] must be a JSON-encodable Map or List.
-  Future<StreamedResponse> streamPost(
-      {dynamic body, Map<String, String>? headers, Uri? uri});
+  Future<StreamedResponse> streamPost({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  });
 
   /// Send a PUT request. The response will be streamed, meaning the body will
   /// be available asynchronously. This is useful for large response bodies or
@@ -208,8 +225,11 @@ abstract class RequestDispatchers {
   /// If [body] is given, it must be of valid type for the type of request being
   /// sent. For example, if sending a JSON request using the [JsonRequest],
   /// [body] must be a JSON-encodable Map or List.
-  Future<StreamedResponse> streamPut(
-      {dynamic body, Map<String, String>? headers, Uri? uri});
+  Future<StreamedResponse> streamPut({
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  });
 
   /// Send an HTTP request with a custom [method]. The response will be
   /// streamed, meaning the body will be available asynchronously. This is
@@ -224,6 +244,10 @@ abstract class RequestDispatchers {
   /// If [body] is given, it must be of valid type for the type of request being
   /// sent. For example, if sending a JSON request using the [JsonRequest],
   /// [body] must be a JSON-encodable Map or List.
-  Future<StreamedResponse> streamSend(String? method,
-      {dynamic body, Map<String, String>? headers, Uri? uri});
+  Future<StreamedResponse> streamSend(
+    String? method, {
+    dynamic body,
+    Map<String, String>? headers,
+    Uri? uri,
+  });
 }

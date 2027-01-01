@@ -24,10 +24,15 @@ import 'package:w_transport/src/web_socket/web_socket.dart';
 abstract class MockWebSocket implements WebSocket {
   factory MockWebSocket() => _MockWebSocket();
 
-  static Future<WebSocket?> connect(Uri uri,
-          {Map<String, dynamic>? headers, Iterable<String>? protocols}) =>
-      MockWebSocketInternal.handleWebSocketConnection(uri,
-          headers: headers, protocols: protocols);
+  static Future<WebSocket?> connect(
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) => MockWebSocketInternal.handleWebSocketConnection(
+    uri,
+    headers: headers,
+    protocols: protocols,
+  );
 
   /// Simulate an incoming message that the owner of this [WSocket] instance
   /// will receive if listening.

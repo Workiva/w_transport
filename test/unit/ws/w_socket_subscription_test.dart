@@ -29,43 +29,43 @@ void main() {
 
   group(naming.toString(), () {
     group('WSocketSubscription', () {
-      test('cancel() should cancel underlying subscription and call callback',
-          () async {
-        final onCancelCalled = Completer<Null>();
+      test(
+        'cancel() should cancel underlying subscription and call callback',
+        () async {
+          final onCancelCalled = Completer<Null>();
 
-        final sc = StreamController<dynamic>();
-        final sub = sc.stream.listen((_) {});
-        final wsub =
-            WSocketSubscription(sub, () {}, onCancel: onCancelCalled.complete);
+          final sc = StreamController<dynamic>();
+          final sub = sc.stream.listen((_) {});
+          final wsub = WSocketSubscription(
+            sub,
+            () {},
+            onCancel: onCancelCalled.complete,
+          );
 
-        await Future.wait([
-          wsub.cancel(),
-          onCancelCalled.future,
-        ]);
-        await sc.close();
-        await sub.cancel();
-      });
+          await Future.wait([wsub.cancel(), onCancelCalled.future]);
+          await sc.close();
+          await sub.cancel();
+        },
+      );
 
-      test('isPaused should return the status of the underlying subscription',
-          () async {
-        final sc = StreamController<dynamic>();
-        final sub = sc.stream.listen((_) {});
-        final wsub = WSocketSubscription(sub, () {});
+      test(
+        'isPaused should return the status of the underlying subscription',
+        () async {
+          final sc = StreamController<dynamic>();
+          final sub = sc.stream.listen((_) {});
+          final wsub = WSocketSubscription(sub, () {});
 
-        expect(sub.isPaused, isFalse);
-        expect(wsub.isPaused, isFalse);
+          expect(sub.isPaused, isFalse);
+          expect(wsub.isPaused, isFalse);
 
-        sub.pause();
-        expect(sub.isPaused, isTrue);
-        expect(wsub.isPaused, isTrue);
-        sub.resume();
+          sub.pause();
+          expect(sub.isPaused, isTrue);
+          expect(wsub.isPaused, isTrue);
+          sub.resume();
 
-        await Future.wait([
-          sc.close(),
-          sub.cancel(),
-          wsub.cancel(),
-        ]);
-      });
+          await Future.wait([sc.close(), sub.cancel(), wsub.cancel()]);
+        },
+      );
 
       test('onDone() should update the done handler', () async {
         final sub = MockStreamSubscription();
@@ -78,30 +78,34 @@ void main() {
         await wsub.cancel();
       });
 
-      test('onError() should call onError() on the underlying subscription',
-          () async {
-        final sub = MockStreamSubscription();
-        final wsub = WSocketSubscription(sub, () {});
-        final errorHandler = (_) {};
+      test(
+        'onError() should call onError() on the underlying subscription',
+        () async {
+          final sub = MockStreamSubscription();
+          final wsub = WSocketSubscription(sub, () {});
+          final errorHandler = (_) {};
 
-        wsub.onError(errorHandler);
-        expect(identical(sub.onErrorHandler, errorHandler), isTrue);
+          wsub.onError(errorHandler);
+          expect(identical(sub.onErrorHandler, errorHandler), isTrue);
 
-        sub.cancel();
-        await wsub.cancel();
-      });
+          sub.cancel();
+          await wsub.cancel();
+        },
+      );
 
-      test('onData() should call onData() on the underlying subscription',
-          () async {
-        final sub = MockStreamSubscription();
-        final wsub = WSocketSubscription(sub, () {});
-        final dataHandler = (_) {};
+      test(
+        'onData() should call onData() on the underlying subscription',
+        () async {
+          final sub = MockStreamSubscription();
+          final wsub = WSocketSubscription(sub, () {});
+          final dataHandler = (_) {};
 
-        wsub.onData(dataHandler);
-        expect(identical(sub.onDataHandler, dataHandler), isTrue);
-        sub.cancel();
-        await wsub.cancel();
-      });
+          wsub.onData(dataHandler);
+          expect(identical(sub.onDataHandler, dataHandler), isTrue);
+          sub.cancel();
+          await wsub.cancel();
+        },
+      );
     });
   });
 }

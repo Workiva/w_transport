@@ -33,10 +33,10 @@ class BrowserMultipartRequest extends CommonRequest
     with BrowserRequestMixin
     implements MultipartRequest {
   BrowserMultipartRequest(TransportPlatform transportPlatform)
-      : super(transportPlatform);
+    : super(transportPlatform);
   // ignore: deprecated_member_use_from_same_package
   BrowserMultipartRequest.fromClient(Client wTransportClient)
-      : super.fromClient(wTransportClient, null);
+    : super.fromClient(wTransportClient, null);
 
   Map<String, String> _fields = {};
 
@@ -51,7 +51,8 @@ class BrowserMultipartRequest extends CommonRequest
   @override
   set contentLength(int? contentLength) {
     throw UnsupportedError(
-        'The content-length of a multipart request cannot be set manually.');
+      'The content-length of a multipart request cannot be set manually.',
+    );
   }
 
   @override
@@ -104,7 +105,8 @@ class BrowserMultipartRequest extends CommonRequest
   Future<FormDataBody> finalizeBody([dynamic body]) async {
     if (body != null) {
       throw UnsupportedError(
-          'The body of a Multipart request must be set via `fields` and/or `files`.');
+        'The body of a Multipart request must be set via `fields` and/or `files`.',
+      );
     }
 
     final formData = FormData();

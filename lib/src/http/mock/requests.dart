@@ -28,10 +28,10 @@ class MockBinaryRequest extends CommonBinaryRequest with MockRequestMixin {
   TransportPlatform? _realTransport;
 
   MockBinaryRequest(TransportPlatform? realTransport)
-      : _realTransport = realTransport,
-        super(realTransport);
+    : _realTransport = realTransport,
+      super(realTransport);
   MockBinaryRequest.fromClient(Client wTransportClient, this._realTransport)
-      : super.fromClient(wTransportClient, null);
+    : super.fromClient(wTransportClient, null);
 
   @override
   BinaryRequest createRealRequest() {
@@ -47,10 +47,10 @@ class MockFormRequest extends CommonFormRequest with MockRequestMixin {
   TransportPlatform? _realTransport;
 
   MockFormRequest(TransportPlatform? realTransport)
-      : _realTransport = realTransport,
-        super(realTransport);
+    : _realTransport = realTransport,
+      super(realTransport);
   MockFormRequest.fromClient(Client wTransportClient, this._realTransport)
-      : super.fromClient(wTransportClient, null);
+    : super.fromClient(wTransportClient, null);
 
   @override
   FormRequest createRealRequest() {
@@ -66,10 +66,10 @@ class MockJsonRequest extends CommonJsonRequest with MockRequestMixin {
   TransportPlatform? _realTransport;
 
   MockJsonRequest(TransportPlatform? realTransport)
-      : _realTransport = realTransport,
-        super(realTransport);
+    : _realTransport = realTransport,
+      super(realTransport);
   MockJsonRequest.fromClient(Client wTransportClient, this._realTransport)
-      : super.fromClient(wTransportClient, null);
+    : super.fromClient(wTransportClient, null);
 
   @override
   JsonRequest createRealRequest() {
@@ -86,10 +86,10 @@ class MockMultipartRequest extends CommonMultipartRequest
   TransportPlatform? _realTransport;
 
   MockMultipartRequest(TransportPlatform? realTransport)
-      : _realTransport = realTransport,
-        super(realTransport);
+    : _realTransport = realTransport,
+      super(realTransport);
   MockMultipartRequest.fromClient(Client wTransportClient, this._realTransport)
-      : super.fromClient(wTransportClient, null);
+    : super.fromClient(wTransportClient, null);
 
   @override
   MultipartRequest createRealRequest() {
@@ -108,10 +108,10 @@ class MockPlainTextRequest extends CommonPlainTextRequest
   TransportPlatform? _realTransport;
 
   MockPlainTextRequest(TransportPlatform? realTransport)
-      : _realTransport = realTransport,
-        super(realTransport);
+    : _realTransport = realTransport,
+      super(realTransport);
   MockPlainTextRequest.fromClient(Client wTransportClient, this._realTransport)
-      : super.fromClient(wTransportClient, null);
+    : super.fromClient(wTransportClient, null);
 
   @override
   Request createRealRequest() {
@@ -127,10 +127,10 @@ class MockStreamedRequest extends CommonStreamedRequest with MockRequestMixin {
   TransportPlatform? _realTransport;
 
   MockStreamedRequest(TransportPlatform? realTransport)
-      : _realTransport = realTransport,
-        super(realTransport);
+    : _realTransport = realTransport,
+      super(realTransport);
   MockStreamedRequest.fromClient(Client wTransportClient, this._realTransport)
-      : super.fromClient(wTransportClient, null);
+    : super.fromClient(wTransportClient, null);
 
   @override
   StreamedRequest createRealRequest() {

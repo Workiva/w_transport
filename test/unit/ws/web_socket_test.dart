@@ -77,54 +77,57 @@ void _runWebSocketSuite(Future<transport.WebSocket?> getWebSocket(Uri uri)) {
   });
 
   test(
-      'the first event should be received if a subscription is made immediately',
-      () async {
-    MockTransports.webSocket.expect(webSocketUri, connectTo: mockServer);
-    final webSocket = await getWebSocket(webSocketUri);
-    final connection = await mockServer.onClientConnected.first;
+    'the first event should be received if a subscription is made immediately',
+    () async {
+      MockTransports.webSocket.expect(webSocketUri, connectTo: mockServer);
+      final webSocket = await getWebSocket(webSocketUri);
+      final connection = await mockServer.onClientConnected.first;
 
-    final c = Completer<String>();
-    webSocket?.listen((data) {
-      c.complete(data);
-    });
+      final c = Completer<String>();
+      webSocket?.listen((data) {
+        c.complete(data);
+      });
 
-    connection.send('first');
-    expect(await c.future, equals('first'));
-    await webSocket?.close().catchError((_) {});
-  });
+      connection.send('first');
+      expect(await c.future, equals('first'));
+      await webSocket?.close().catchError((_) {});
+    },
+  );
 
-  test('all event streams should respect pause() and resume() signals',
-      () async {
-    MockTransports.webSocket.expect(webSocketUri, connectTo: mockServer);
-    final webSocket = await getWebSocket(webSocketUri);
-    final connection = await mockServer.onClientConnected.first;
-    final messages = <String>[];
+  test(
+    'all event streams should respect pause() and resume() signals',
+    () async {
+      MockTransports.webSocket.expect(webSocketUri, connectTo: mockServer);
+      final webSocket = await getWebSocket(webSocketUri);
+      final connection = await mockServer.onClientConnected.first;
+      final messages = <String>[];
 
-    // no subscription yet, messages should be discarded
-    connection.send('1');
-    await nextTick();
+      // no subscription yet, messages should be discarded
+      connection.send('1');
+      await nextTick();
 
-    // setup a subscription, messages should be recorded
-    final sub = webSocket?.listen((data) {
-      messages.add(data);
-    });
-    connection.send('2');
-    await nextTick();
+      // setup a subscription, messages should be recorded
+      final sub = webSocket?.listen((data) {
+        messages.add(data);
+      });
+      connection.send('2');
+      await nextTick();
 
-    // pause the subscription, messages should be discarded
-    sub?.pause();
-    connection.send('3');
-    await nextTick();
+      // pause the subscription, messages should be discarded
+      sub?.pause();
+      connection.send('3');
+      await nextTick();
 
-    // resume the subscription, messages should be recorded again
-    sub?.resume();
-    connection.send('4');
-    await nextTick();
+      // resume the subscription, messages should be recorded again
+      sub?.resume();
+      connection.send('4');
+      await nextTick();
 
-    expect(messages, orderedEquals(['2', '4']));
-    await webSocket?.close().catchError((_) {});
-    await sub?.cancel();
-  });
+      expect(messages, orderedEquals(['2', '4']));
+      await webSocket?.close().catchError((_) {});
+      await sub?.cancel();
+    },
+  );
 
   test('onData() handler should be reassignable', () async {
     MockTransports.webSocket.expect(webSocketUri, connectTo: mockServer);
@@ -207,22 +210,24 @@ void _runWebSocketSuite(Future<transport.WebSocket?> getWebSocket(Uri uri)) {
     expect(await controller.stream.toList(), equals(['one', 'two']));
   });
 
-  test('addStream() should cause the web socket to close when erorr is added',
-      () async {
-    MockTransports.webSocket.expect(webSocketUri, connectTo: mockServer);
-    final webSocket = await getWebSocket(webSocketUri);
+  test(
+    'addStream() should cause the web socket to close when erorr is added',
+    () async {
+      MockTransports.webSocket.expect(webSocketUri, connectTo: mockServer);
+      final webSocket = await getWebSocket(webSocketUri);
 
-    final controller = StreamController<dynamic>();
-    controller.add('message');
-    controller.addError(Exception('addStream error, should close socket'));
-    // ignore: unawaited_futures
-    controller.close();
+      final controller = StreamController<dynamic>();
+      controller.add('message');
+      controller.addError(Exception('addStream error, should close socket'));
+      // ignore: unawaited_futures
+      controller.close();
 
-    await webSocket?.addStream(controller.stream);
-    expect(webSocket?.done, throwsException);
-    await Future(() {});
-    await webSocket?.close().catchError((_) {});
-  });
+      await webSocket?.addStream(controller.stream);
+      expect(webSocket?.done, throwsException);
+      await Future(() {});
+      await webSocket?.close().catchError((_) {});
+    },
+  );
 
   test('addError() should cause the web socket to close', () async {
     MockTransports.webSocket.expect(webSocketUri, connectTo: mockServer);

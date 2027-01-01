@@ -42,7 +42,8 @@ class Logger {
   void logRequest(HttpRequest request) {
     final time = DateTime.now();
     this(
-        '$time\t${request.method}\t${request.response.statusCode}\t${request.uri.path}');
+      '$time\t${request.method}\t${request.response.statusCode}\t${request.uri.path}',
+    );
   }
 
   void withTime(String msg, {bool isError = false}) {

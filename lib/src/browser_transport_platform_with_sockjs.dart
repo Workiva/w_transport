@@ -29,32 +29,36 @@ class BrowserTransportPlatformWithSockJS extends BrowserTransportPlatform
   final List<String>? _sockJSProtocolsWhitelist;
   final Duration? _sockJSTimeout;
 
-  const BrowserTransportPlatformWithSockJS(
-      {bool? sockJSNoCredentials,
-      bool? sockJSDebug,
-      List<String>? sockJSProtocolsWhitelist,
-      Duration? sockJSTimeout})
-      : _sockJSDebug = sockJSDebug ?? false,
-        _sockJSProtocolsWhitelist = sockJSProtocolsWhitelist,
-        _sockJSNoCredentials = sockJSNoCredentials ?? false,
-        _sockJSTimeout = sockJSTimeout;
+  const BrowserTransportPlatformWithSockJS({
+    bool? sockJSNoCredentials,
+    bool? sockJSDebug,
+    List<String>? sockJSProtocolsWhitelist,
+    Duration? sockJSTimeout,
+  }) : _sockJSDebug = sockJSDebug ?? false,
+       _sockJSProtocolsWhitelist = sockJSProtocolsWhitelist,
+       _sockJSNoCredentials = sockJSNoCredentials ?? false,
+       _sockJSTimeout = sockJSTimeout;
 
   bool get sockJSDebug => _sockJSDebug;
   bool get sockJSNoCredentials => _sockJSNoCredentials;
   List<String>? get sockJSProtocolsWhitelist =>
       _sockJSProtocolsWhitelist != null
-          ? List.from(_sockJSProtocolsWhitelist)
-          : null;
+      ? List.from(_sockJSProtocolsWhitelist)
+      : null;
   Duration? get sockJSTimeout => _sockJSTimeout;
 
   /// Construct a [WebSocket] instance that leverages SockJS for use in the
   /// browser.
   @override
-  Future<WebSocket> newWebSocket(Uri uri,
-          {Map<String, dynamic>? headers, Iterable<String>? protocols}) =>
-      SockJSWebSocket.connect(uri,
-          debug: sockJSDebug,
-          noCredentials: sockJSNoCredentials,
-          protocolsWhitelist: sockJSProtocolsWhitelist,
-          timeout: sockJSTimeout);
+  Future<WebSocket> newWebSocket(
+    Uri uri, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) => SockJSWebSocket.connect(
+    uri,
+    debug: sockJSDebug,
+    noCredentials: sockJSNoCredentials,
+    protocolsWhitelist: sockJSProtocolsWhitelist,
+    timeout: sockJSTimeout,
+  );
 }

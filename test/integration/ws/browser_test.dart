@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// ignore: deprecated_member_use
 @TestOn('browser')
 import 'dart:html';
 import 'dart:typed_data';

@@ -57,7 +57,7 @@ void runCommonGlobalWebSocketMonitorIntegrationTests(
     await monitor2.close();
 
     // Fourth connection attempt - only monitor 1 should receive it.
-    await connect(fourOhFourUri).catchError((_) {});
+    await connect(fourOhFourUri).catchError((_) => null);
 
     await monitor1.close();
 

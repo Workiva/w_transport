@@ -43,7 +43,7 @@ class BrowserTransportPlatformWithSockJS extends BrowserTransportPlatform
   bool get sockJSNoCredentials => _sockJSNoCredentials;
   List<String>? get sockJSProtocolsWhitelist =>
       _sockJSProtocolsWhitelist != null
-          ? List.from(_sockJSProtocolsWhitelist!)
+          ? List.from(_sockJSProtocolsWhitelist)
           : null;
   Duration? get sockJSTimeout => _sockJSTimeout;
 

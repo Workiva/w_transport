@@ -46,7 +46,6 @@ Duration? calculateBackOff(
       backOff = _calculateFixedBackOff(autoRetry);
       break;
     case RetryBackOffMethod.none:
-    default:
       break;
   }
   return backOff;
@@ -259,15 +258,11 @@ Map<String, Object> queryToMap(String query, {Encoding? encoding}) {
 
 /// Reduces a byte stream to a single list of bytes.
 Future<Uint8List> reduceByteStream(Stream<List<int>?> byteStream) async {
-  try {
-    final bytes = await (byteStream.reduce((prev, next) {
-      return List<int>.from(prev!)..addAll(next!);
-    }));
-    return Uint8List.fromList(bytes!);
-  } on StateError {
-    // StateError is thrown if stream was empty.
-    return Uint8List.fromList([]);
+  final builder = BytesBuilder(copy: false);
+  await for (final chunk in byteStream) {
+    builder.add(chunk!);
   }
+  return builder.toBytes();
 }
 
 class ByteStreamProgressListener {
@@ -320,6 +315,6 @@ class ByteStreamProgressListener {
 
       return controller.stream.listen(null);
     });
-    return byteStream.transform(progressListener);
+    return progressListener.bind(byteStream);
   }
 }

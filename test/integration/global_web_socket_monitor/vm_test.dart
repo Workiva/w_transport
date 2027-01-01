@@ -44,7 +44,7 @@ void main() {
       var webSocket = await connect(IntegrationPaths.echoUri);
       await webSocket?.close();
 
-      await connect(IntegrationPaths.fourOhFourUri).catchError((_) {});
+      await connect(IntegrationPaths.fourOhFourUri).catchError((_) => null);
 
       await monitor.close();
 

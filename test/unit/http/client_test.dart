@@ -21,7 +21,7 @@ import 'package:w_transport/w_transport.dart' as transport;
 
 import '../../naming.dart';
 
-abstract class ReqIntMixin implements transport.HttpInterceptor {
+abstract mixin class ReqIntMixin implements transport.HttpInterceptor {
   @override
   Future<transport.RequestPayload> interceptRequest(
       transport.RequestPayload payload) async {
@@ -30,7 +30,7 @@ abstract class ReqIntMixin implements transport.HttpInterceptor {
   }
 }
 
-abstract class RespIntMixin implements transport.HttpInterceptor {
+abstract mixin class RespIntMixin implements transport.HttpInterceptor {
   @override
   Future<transport.ResponsePayload> interceptResponse(
       transport.ResponsePayload payload) async {

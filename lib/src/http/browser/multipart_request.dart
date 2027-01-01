@@ -14,6 +14,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+// ignore: deprecated_member_use
 import 'dart:html' hide Client;
 
 import 'package:http_parser/http_parser.dart'

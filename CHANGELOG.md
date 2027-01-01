@@ -1,6 +1,14 @@
 ## Unreleased
 
 - Upgraded the project to Dart 3.13 (minimum SDK is now 3.13.0).
+- Fixed `reduceByteStream` (used by `HttpBody.toBytes()`) failing at runtime with a type error when the stream emits
+  `Uint8List` chunks. It now returns a fresh, exactly sized `Uint8List`.
+- **Behavior change:** `HttpBody.toBytes()` no longer swallows every `StateError`. A `StateError` raised mid-stream, or
+  from listening twice to a single-subscription stream, now propagates to the caller. An empty stream still yields
+  empty bytes.
+- **Breaking under Dart 3:** classes that were previously usable as mixins by virtue of having no constructor are now
+  plain classes under language version 3. `HttpInterceptor` is now declared a `mixin class` so
+  `class A with HttpInterceptor {}` keeps compiling. Other exported classes can only be extended or implemented.
 
 ## [5.4.3](https://github.com/Workiva/w_transport/compare/5.4.2...5.4.3)
 

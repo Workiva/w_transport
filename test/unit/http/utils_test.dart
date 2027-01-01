@@ -453,6 +453,44 @@ void main() {
         expect(await http_utils.reduceByteStream(byteStream), equals(expected));
       });
 
+      test('reduceByteStream() returns an exactly sized buffer', () async {
+        // Simulates a chunk that is a view into a larger buffer (e.g. a
+        // socket buffer that also holds the response headers).
+        final socketBuffer = Uint8List.fromList([
+          ...ascii.encode('HTTP/1.1 200 OK\r\n\r\n'),
+          ...ascii.encode('hello')
+        ]);
+        final chunk = Uint8List.sublistView(
+            socketBuffer, socketBuffer.length - 5, socketBuffer.length);
+        final result =
+            await http_utils.reduceByteStream(Stream.fromIterable([chunk]));
+        expect(result, equals(ascii.encode('hello')));
+        expect(result.offsetInBytes, 0);
+        expect(result.buffer.lengthInBytes, 5);
+      });
+
+      test('reduceByteStream() propagates stream errors', () async {
+        final byteStream = Stream<List<int>>.multi((controller) {
+          controller.add([1, 2]);
+          controller.addError(StateError('mid-stream failure'));
+          controller.close();
+        });
+        expect(http_utils.reduceByteStream(byteStream),
+            throwsA(isA<StateError>()));
+      });
+
+      test(
+          'reduceByteStream() throws if a single-subscription stream is '
+          'consumed twice', () async {
+        final controller = StreamController<List<int>>()
+          ..add([1, 2])
+          ..close();
+        final byteStream = controller.stream;
+        await http_utils.reduceByteStream(byteStream);
+        expect(http_utils.reduceByteStream(byteStream),
+            throwsA(isA<StateError>()));
+      });
+
       test('ByteStreamProgressListener', () async {
         final byteStream = Stream.fromIterable([
           [1, 2, 3],

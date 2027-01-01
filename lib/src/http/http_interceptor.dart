@@ -22,7 +22,7 @@ import 'package:w_transport/src/http/response.dart';
 /// Base class representing an interceptor that can be registered with a
 /// HttpClient instance to intercept HTTP requests and responses in order to
 /// modify or augment them prior to dispatch and delivery, respectively.
-class HttpInterceptor {
+mixin class HttpInterceptor {
   Future<RequestPayload> interceptRequest(RequestPayload payload) async {
     return payload;
   }

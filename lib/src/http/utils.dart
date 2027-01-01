@@ -262,7 +262,7 @@ Future<Uint8List> reduceByteStream(Stream<List<int>?> byteStream) async {
   await for (final chunk in byteStream) {
     builder.add(chunk!);
   }
-  return builder.takeBytes();
+  return builder.toBytes();
 }
 
 class ByteStreamProgressListener {
